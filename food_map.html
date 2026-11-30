@@ -1,0 +1,5705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>广州番禺 · 地道美食地图</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --bg-app: #f5f5f7;
+      --bg-sidebar: rgba(255, 255, 255, 0.88);
+      --bg-sheet: rgba(255, 255, 255, 0.90);
+      --bg-card: #ffffff;
+      --bg-card-hover: #fafafa;
+      --bg-card-active: #ffffff;
+      --bg-subtle: rgba(118, 118, 128, 0.07);
+      --bg-segmented: rgba(118, 118, 128, 0.11);
+      --bg-seg-pill: #ffffff;
+
+      --text-primary: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --text-tertiary: #86868b;
+
+      --hairline: rgba(0, 0, 0, 0.07);
+      --border-active: rgba(0, 113, 227, 0.48);
+
+      --accent-blue: #0071e3;
+      --color-gem: #f56300;
+      --color-gem-bg: rgba(245, 99, 0, 0.09);
+      --color-hijack: #0071e3;
+      --color-hijack-bg: rgba(0, 113, 227, 0.09);
+      --color-bomb: #e30022;
+      --color-bomb-bg: rgba(227, 0, 34, 0.08);
+      --color-safe: #1d8348;
+      --color-safe-bg: rgba(29, 131, 72, 0.09);
+      --color-warn: #b25000;
+      --color-warn-bg: rgba(178, 80, 0, 0.09);
+
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03);
+      --shadow-active: 0 8px 22px rgba(0, 0, 0, 0.07);
+      --shadow-float: 0 22px 54px rgba(0, 0, 0, 0.13), 0 2px 10px rgba(0, 0, 0, 0.04);
+      --shadow-seg: 0 2px 6px rgba(0, 0, 0, 0.08);
+
+      --bar-track: rgba(0, 0, 0, 0.06);
+      --bar-muted: #c7c7cc;
+    }
+
+    body[data-theme="dark"] {
+      --bg-app: #000000;
+      --bg-sidebar: rgba(22, 22, 24, 0.88);
+      --bg-sheet: rgba(28, 28, 30, 0.88);
+      --bg-card: rgba(36, 36, 38, 0.72);
+      --bg-card-hover: rgba(44, 44, 46, 0.9);
+      --bg-card-active: rgba(48, 48, 52, 0.98);
+      --bg-subtle: rgba(255, 255, 255, 0.06);
+      --bg-segmented: rgba(118, 118, 128, 0.24);
+      --bg-seg-pill: #636366;
+
+      --text-primary: #f5f5f7;
+      --text-secondary: #a1a1a6;
+      --text-tertiary: #86868b;
+
+      --hairline: rgba(255, 255, 255, 0.09);
+      --border-active: rgba(41, 151, 255, 0.58);
+
+      --accent-blue: #2997ff;
+      --color-gem: #ff9f0a;
+      --color-gem-bg: rgba(255, 159, 10, 0.15);
+      --color-hijack: #2997ff;
+      --color-hijack-bg: rgba(41, 151, 255, 0.16);
+      --color-bomb: #ff453a;
+      --color-bomb-bg: rgba(255, 69, 58, 0.16);
+      --color-safe: #30d158;
+      --color-safe-bg: rgba(48, 209, 88, 0.14);
+      --color-warn: #ffd60a;
+      --color-warn-bg: rgba(255, 214, 10, 0.14);
+
+      --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.24);
+      --shadow-active: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --shadow-float: 0 24px 60px rgba(0, 0, 0, 0.65);
+      --shadow-seg: 0 2px 6px rgba(0, 0, 0, 0.35);
+
+      --bar-track: rgba(255, 255, 255, 0.1);
+      --bar-muted: #636366;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 0px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(134, 134, 139, 0.24);
+      border-radius: 999px;
+    }
+
+    /* ================= LEFT SIDEBAR ================= */
+    .sidebar {
+      width: 400px;
+      min-width: 380px;
+      height: 100vh;
+      background: var(--bg-sidebar);
+      backdrop-filter: saturate(180%) blur(28px);
+      -webkit-backdrop-filter: saturate(180%) blur(28px);
+      border-right: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+    }
+
+    .sidebar-header {
+      padding: 24px 26px 16px;
+    }
+
+    .eyebrow {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--accent-blue);
+      margin-bottom: 5px;
+    }
+
+    .app-title {
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      line-height: 1.18;
+    }
+
+    .app-subtitle {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+
+    /* Minimalist Apple Keynote Metrics Strip */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 13px 26px;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .metric-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .metric-item + .metric-item {
+      padding-left: 16px;
+      border-left: 1px solid var(--hairline);
+    }
+
+    .metric-num {
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    /* Search, Segmented Control & Region Scroller */
+    .controls-section {
+      padding: 14px 20px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: var(--text-tertiary);
+      pointer-events: none;
+    }
+
+    .search-field {
+      width: 100%;
+      background: var(--bg-segmented);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 12px 8px 32px;
+      font-size: 13px;
+      color: var(--text-primary);
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    .search-field::placeholder {
+      color: var(--text-tertiary);
+    }
+    .search-field:focus {
+      background: var(--bg-card);
+      border-color: var(--border-active);
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.12);
+    }
+
+    .segmented-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg-segmented);
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 6px 2px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
+      white-space: nowrap;
+    }
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+    .seg-btn.active {
+      background: var(--bg-seg-pill);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: var(--shadow-seg);
+    }
+
+    /* Subtle Sub-District Pill Row */
+    .region-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .region-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .region-chip {
+      border: 1px solid var(--hairline);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+    .region-chip:hover {
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+    }
+    .region-chip.active {
+      background: var(--text-primary);
+      color: var(--bg-app);
+      border-color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .list-count-bar {
+      padding: 8px 22px 4px;
+      font-size: 11px;
+      color: var(--text-tertiary);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Clean List Items */
+    .shop-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .shop-item {
+      background: var(--bg-card);
+      border: 1px solid var(--hairline);
+      border-radius: 13px;
+      padding: 13px 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+      transition: all 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+    .shop-item:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-1px);
+    }
+    .shop-item.active {
+      background: var(--bg-card-active);
+      border-color: var(--border-active);
+      box-shadow: var(--shadow-active);
+    }
+
+    .item-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 3px;
+    }
+
+    .item-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .trait-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .trait-tag {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-gem { background: var(--color-gem); }
+    .dot-hijack { background: var(--color-hijack); }
+    .dot-bomb { background: var(--color-bomb); }
+
+    .item-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-meta-line {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-score-col {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .hero-taste {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      line-height: 1.05;
+    }
+    .shop-item.is-bomb .hero-taste {
+      color: var(--text-tertiary);
+    }
+
+    .sub-env {
+      font-size: 10.5px;
+      color: var(--text-tertiary);
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ================= RIGHT MAP CANVAS ================= */
+    .map-stage {
+      flex: 1;
+      height: 100vh;
+      position: relative;
+      background: var(--bg-app);
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-app);
+    }
+
+    .leaflet-tile-pane.map-tone-light {
+      filter: grayscale(80%) contrast(97%) brightness(103%);
+    }
+    .leaflet-tile-pane.map-tone-dark {
+      filter: invert(100%) hue-rotate(195deg) grayscale(65%) brightness(78%) contrast(108%);
+    }
+
+    /* Unified Frosted Glass Top Bar */
+    .top-bar {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      right: 20px;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .glass-capsule {
+      pointer-events: auto;
+      background: var(--bg-sheet);
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      padding: 7px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .legend-entry {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .action-group {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-action {
+      background: var(--bg-sheet);
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      border: 1px solid var(--hairline);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      transition: all 0.2s ease;
+    }
+    .pill-action:hover {
+      background: var(--bg-card);
+      transform: translateY(-1px);
+    }
+    .pill-action.active-tour {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    /* Minimal Apple Maps Pins (Adaptive Density) */
+    .apple-pin-wrap {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pin-halo {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      opacity: 0;
+      transform: scale(0.6);
+      pointer-events: none;
+    }
+
+    .pin-dot {
+      width: 12.5px;
+      height: 12.5px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s ease;
+      z-index: 2;
+    }
+
+    .zoom-close .pin-dot {
+      width: 15px;
+      height: 15px;
+      border-width: 2.5px;
+    }
+
+    .pin-gem .pin-dot { background: var(--color-gem); }
+    .pin-gem .pin-halo { background: var(--color-gem); }
+
+    .pin-hijack .pin-dot { background: var(--color-hijack); }
+    .pin-hijack .pin-halo { background: var(--color-hijack); }
+
+    .pin-bomb .pin-dot { background: var(--color-bomb); }
+    .pin-bomb .pin-halo { background: var(--color-bomb); }
+
+    .pin-caption {
+      position: absolute;
+      top: 25px;
+      left: 50%;
+      transform: translateX(-50%) translateY(2px);
+      background: var(--bg-sheet);
+      backdrop-filter: saturate(180%) blur(16px);
+      -webkit-backdrop-filter: saturate(180%) blur(16px);
+      border: 1px solid var(--hairline);
+      color: var(--text-primary);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 10;
+    }
+
+    .apple-pin-wrap:hover .pin-dot,
+    .apple-pin-wrap.selected .pin-dot {
+      transform: scale(1.48);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .apple-pin-wrap:hover .pin-caption,
+    .apple-pin-wrap.selected .pin-caption {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .apple-pin-wrap.selected .pin-halo {
+      animation: calmPulse 2.4s ease-out infinite;
+    }
+
+    @keyframes calmPulse {
+      0% { transform: scale(0.65); opacity: 0.45; }
+      100% { transform: scale(1.95); opacity: 0; }
+    }
+
+    /* ================= APPLE FROSTED DETAIL SHEET ================= */
+    .detail-sheet {
+      position: absolute;
+      right: 24px;
+      bottom: 24px;
+      width: 405px;
+      max-width: calc(100% - 48px);
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+      background: var(--bg-sheet);
+      backdrop-filter: saturate(180%) blur(32px);
+      -webkit-backdrop-filter: saturate(180%) blur(32px);
+      border: 1px solid var(--hairline);
+      border-radius: 22px;
+      padding: 26px;
+      z-index: 950;
+      box-shadow: var(--shadow-float);
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .detail-sheet.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .sheet-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg-segmented);
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .sheet-close:hover {
+      background: rgba(134, 134, 139, 0.28);
+      color: var(--text-primary);
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-right: 32px;
+      flex-wrap: wrap;
+    }
+
+    .cat-capsule {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .cap-gem { color: var(--color-gem); background: var(--color-gem-bg); }
+    .cap-hijack { color: var(--color-hijack); background: var(--color-hijack-bg); }
+    .cap-bomb { color: var(--color-bomb); background: var(--color-bomb-bg); }
+
+    .loc-note {
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    .sheet-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      line-height: 1.25;
+    }
+
+    .sheet-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .sheet-section {
+      padding-top: 15px;
+      margin-top: 15px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 11px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      letter-spacing: 0.02em;
+    }
+
+    .delta-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent-blue);
+    }
+
+    .score-row {
+      display: grid;
+      grid-template-columns: 38px 1fr 32px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .score-row:last-child { margin-bottom: 0; }
+
+    .score-name {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .score-track {
+      height: 5px;
+      background: var(--bar-track);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .score-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .score-fill.primary-gem { background: var(--color-gem); }
+    .score-fill.primary-hijack { background: var(--color-hijack); }
+    .score-fill.primary-bomb { background: var(--color-bomb); }
+    .score-fill.muted { background: var(--bar-muted); }
+
+    .score-val {
+      font-size: 13px;
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .insight-card {
+      background: var(--bg-subtle);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-top: 15px;
+    }
+
+    .risk-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      gap: 8px;
+    }
+
+    .risk-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .risk-low { color: var(--color-safe); background: var(--color-safe-bg); }
+    .risk-mid { color: var(--color-warn); background: var(--color-warn-bg); }
+    .risk-high { color: var(--color-bomb); background: var(--color-bomb-bg); }
+
+    .snark-copy {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-primary);
+    }
+
+    .visual-note {
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
+    .quotes-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .quote-card {
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+    }
+
+    .quote-text {
+      font-size: 12.8px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      user-select: text;
+    }
+
+    .quote-author {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 5px;
+    }
+
+    .map-footnote {
+      position: absolute;
+      left: 20px;
+      bottom: 18px;
+      z-index: 800;
+      font-size: 11px;
+      color: var(--text-tertiary);
+      background: var(--bg-sheet);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+    }
+
+    .leaflet-control-attribution {
+      background: transparent !important;
+      color: var(--text-tertiary) !important;
+      font-size: 10px !important;
+      padding: 4px 10px !important;
+    }
+    .leaflet-control-attribution a {
+      color: var(--text-secondary) !important;
+      text-decoration: none;
+    }
+    .leaflet-control-zoom {
+      border: 1px solid var(--hairline) !important;
+      border-radius: 12px !important;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
+      margin-bottom: 24px !important;
+      margin-right: 20px !important;
+    }
+    .leaflet-control-zoom a {
+      background: var(--bg-sheet) !important;
+      color: var(--text-primary) !important;
+      border-bottom: 1px solid var(--hairline) !important;
+      width: 32px !important;
+      height: 32px !important;
+      line-height: 32px !important;
+      font-size: 15px !important;
+    }
+    .sheet-grabber {
+      display: none;
+    }
+
+    /* ================= iOS APPLE MAPS MOBILE RESPONSIVE ================= */
+    @media (max-width: 820px) {
+      body {
+        height: 100dvh;
+        display: block;
+      }
+
+      .map-stage {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100dvh;
+      }
+
+      .top-bar {
+        top: calc(10px + env(safe-area-inset-top, 0px));
+        left: 12px;
+        right: 12px;
+        gap: 8px;
+      }
+
+      .glass-capsule {
+        padding: 6px 11px;
+        gap: 10px;
+        font-size: 11px;
+      }
+
+      .action-group {
+        gap: 6px;
+      }
+
+      .pill-action {
+        padding: 6px 11px;
+        font-size: 11.5px;
+      }
+
+      #tourBtn {
+        display: none;
+      }
+
+      .map-footnote,
+      .leaflet-control-zoom {
+        display: none !important;
+      }
+
+      /* iOS Draggable Bottom Sheet */
+      .sidebar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        min-width: 0;
+        height: 85dvh;
+        border-right: none;
+        border-top: 1px solid var(--hairline);
+        border-radius: 22px 22px 0 0;
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.14);
+        z-index: 960;
+        transform: translateY(37dvh);
+        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      .sidebar.sheet-expanded {
+        transform: translateY(0);
+      }
+
+      .sidebar.sheet-mid {
+        transform: translateY(37dvh);
+      }
+
+      .sidebar.sheet-collapsed {
+        transform: translateY(calc(85dvh - 86px - env(safe-area-inset-bottom, 0px)));
+      }
+
+      .sheet-grabber {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 9px 0 3px;
+        cursor: pointer;
+        touch-action: none;
+        flex-shrink: 0;
+      }
+
+      .grabber-pill {
+        width: 38px;
+        height: 4.5px;
+        border-radius: 999px;
+        background: rgba(134, 134, 139, 0.42);
+      }
+
+      .sidebar-header {
+        padding: 6px 20px 10px;
+        touch-action: none;
+      }
+
+      .eyebrow {
+        font-size: 10.5px;
+        margin-bottom: 2px;
+      }
+
+      .app-title {
+        font-size: 20px;
+      }
+
+      .app-subtitle {
+        font-size: 11.5px;
+        margin-top: 2px;
+      }
+
+      .metrics-strip {
+        padding: 9px 20px;
+      }
+
+      .metric-num {
+        font-size: 17px;
+      }
+
+      .controls-section {
+        padding: 10px 16px 8px;
+        gap: 8px;
+      }
+
+      /* 16px prevents iOS Safari auto-zoom on input focus */
+      .search-field {
+        font-size: 16px;
+        padding: 7.5px 12px 7.5px 32px;
+      }
+
+      .shop-list {
+        padding: 4px 14px calc(24px + env(safe-area-inset-bottom, 0px));
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .detail-sheet {
+        left: 10px;
+        right: 10px;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        width: auto;
+        max-width: none;
+        max-height: 56dvh;
+        padding: 20px 18px;
+        border-radius: 20px;
+        z-index: 1050;
+      }
+
+      .sheet-title {
+        font-size: 19px;
+      }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <aside class="sidebar sheet-mid" id="sidebarSheet">
+    <div class="sheet-grabber" id="sheetGrabber" aria-label="切换面板高度">
+      <span class="grabber-pill"></span>
+    </div>
+    <header class="sidebar-header">
+      <div class="eyebrow">广州 · 番禺</div>
+      <h1 class="app-title">番禺地道美食地图</h1>
+      <p class="app-subtitle">整理自真实食客评价，只看味道，不看装修</p>
+    </header>
+
+    <section class="metrics-strip">
+      <div class="metric-item">
+        <span class="metric-num">1,420</span>
+        <span class="metric-label">参考真实评价</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-num">812</span>
+        <span class="metric-label">已过滤广告水军</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-num" id="statTotal">130</span>
+        <span class="metric-label">收录好店</span>
+      </div>
+    </section>
+
+    <section class="controls-section">
+      <div class="search-box">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="8.5" cy="8.5" r="5.75"></circle>
+          <path d="M13 13l4 4" stroke-linecap="round"></path>
+        </svg>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-field"
+          placeholder="搜索店名、街镇或招牌菜（如：牛腩面、烧鹅、猪杂）"
+        />
+      </div>
+
+      <div class="segmented-control" role="tablist">
+        <button class="seg-btn active" data-filter="all">全部好店</button>
+        <button class="seg-btn" data-filter="gem">口碑老店</button>
+        <button class="seg-btn" data-filter="hijack">街坊私藏</button>
+      </div>
+
+      <div class="region-bar" id="regionBar">
+        <button class="region-chip active" data-region="all">全部片区</button>
+        <button class="region-chip" data-region="祈福·钟村">祈福·钟村</button>
+        <button class="region-chip" data-region="市桥·桥南">市桥·桥南</button>
+        <button class="region-chip" data-region="沙湾·沙头">沙湾·沙头</button>
+        <button class="region-chip" data-region="南村·万博">南村·万博</button>
+        <button class="region-chip" data-region="大石·洛溪">大石·洛溪</button>
+        <button class="region-chip" data-region="番禺广场·东环">番禺广场·东环</button>
+        <button class="region-chip" data-region="石碁·石楼·化龙">石碁·石楼·化龙</button>
+        <button class="region-chip" data-region="大学城·新造">大学城·新造</button>
+        <button class="region-chip" data-region="广州南站·石壁">广州南站·石壁</button>
+      </div>
+    </section>
+
+    <div class="list-count-bar">
+      <span id="resultSummary">当前显示 120 家店铺</span>
+      <span>按口味口碑排序</span>
+    </div>
+
+    <div class="shop-list" id="shopList"></div>
+  </aside>
+
+  <main class="map-stage">
+    <div id="map"></div>
+
+    <div class="top-bar">
+      <div class="glass-capsule">
+        <span class="legend-entry"><span class="status-dot dot-gem"></span>口碑老店</span>
+        <span class="legend-entry"><span class="status-dot dot-hijack"></span>街坊私藏</span>
+      </div>
+
+      <div class="action-group">
+        <button class="pill-action" id="tourBtn">自动巡航</button>
+        <button class="pill-action" id="resetBtn">番禺全览</button>
+        <button class="pill-action" id="themeBtn">深色外观</button>
+      </div>
+    </div>
+
+    <div class="map-footnote">位置为所在商圈或村落大致参考</div>
+
+    <section class="detail-sheet" id="detailSheet">
+      <button class="sheet-close" id="closeSheet" aria-label="关闭">✕</button>
+      <div id="sheetBody"></div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    const SHOPS = [
+  {
+    "id": "dongdongji_heijin",
+    "name": "东东记黑金牛腩面（祈福缤纷汇店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "高峰需拼桌",
+      "巷深难找"
+    ],
+    "region": "祈福·钟村",
+    "area": "祈福缤纷世界·家兴五街12-16号",
+    "signature": "招牌竹炭黑金牛腩面 · 清汤爽腩 · 手作糖水",
+    "coords": [
+      22.9718,
+      113.3328
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 6.2,
+      "service": 6.5
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 80后老板每日现熬原汤牛腩",
+    "visualCheck": "抖音实拍后厨原锅慢炖坑腩与清汤爽腩，竹炭黑金竹升面爽滑挂汁，兼营手工广式糖水。",
+    "aiSnark": "藏在祈福缤纷汇家兴五街的实力派面档。黑金竹升面弹牙吸汁，牛腩软糯不塞牙；唯一槽点是商圈铺面不大，周末饭点常要拼桌，单价比村巷面摊贵几块钱但真材实料。",
+    "quotes": [
+      {
+        "user": "祈福新邨街坊食评",
+        "text": "家兴五街很好找，黑金面条很有嚼劲，牛腩给得扎实软烂，顺路吃一碗超满足"
+      },
+      {
+        "user": "东东记主理人实录 · 抖音",
+        "text": "80后创业做面条，餐饮是一门良心生意，清汤爽腩坚持高品质真材实料，糖水一样出色"
+      }
+    ]
+  },
+  {
+    "id": "baihuayuan",
+    "name": "百花园烧鹅",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "去晚易售罄",
+      "现做等餐久",
+      "服务随缘"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥西丽/百花园老社区",
+    "signature": "古法脆皮明炉烧鹅 · 酸梅酱鹅腿",
+    "coords": [
+      22.9465,
+      113.3548
+    ],
+    "scores": {
+      "taste": 9.6,
+      "env": 3.9,
+      "service": 4.5
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 社区明炉每日现烧",
+    "visualCheck": "市桥街坊斩料硬通货，在 12 万赞攻略评论区被本地人高赞提名反杀原榜单。",
+    "aiSnark": "连大 V 盘点的十家市桥老店都被土著一句话降维打击：“那些顶多算街坊饭堂，真宝藏只有百花园烧鹅”。铺面极小无装修，斩料去晚半小时直接沽清。",
+    "quotes": [
+      {
+        "user": "NeveN · 广东（36赞）",
+        "text": "以上呢D只能讲街坊饭堂而已，真正市桥地称得上宝藏的我认为只有百花园的烧鹅"
+      },
+      {
+        "user": "v…Yuu · 广东（145赞）",
+        "text": "市桥真的最好吃，你们相信我"
+      }
+    ]
+  },
+  {
+    "id": "lianfeng",
+    "name": "联丰美食（沙湾猪什王）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "深夜营业",
+      "去晚易售罄",
+      "服务随缘"
+    ],
+    "region": "沙湾·沙头",
+    "area": "沙湾镇青萝路宵夜带",
+    "signature": "深夜 11 点屠场直供猪杂粥 · 铁板猪杂",
+    "coords": [
+      22.9285,
+      113.3472
+    ],
+    "scores": {
+      "taste": 9.5,
+      "env": 3.5,
+      "service": 4.3
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 晚 11 点鲜宰热气猪杂",
+    "visualCheck": "屠场刚出货半小时内下锅生滚，零冷冻隔夜食材，铁板生肠猛火爆香。",
+    "aiSnark": "白天去吃纯属外行。1348 赞番禺土著直接交底：必须熬到晚上 11 点屠场鲜货刚落地那一刻去抢，塑料桌椅烟火熏人，但一口鲜脆无腥的猪杂粥直接封神。",
+    "quotes": [
+      {
+        "user": "滢滢不是一只 · 广东（1348赞）",
+        "text": "作为番禺本地人，推荐小肥大排档、联丰美食（晚上11点去才是新鲜猪杂）、腰记也值得去"
+      }
+    ]
+  },
+  {
+    "id": "haofeng",
+    "name": "豪丰茶楼",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "早收档",
+      "去晚易售罄"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥桥东老街区",
+    "signature": "手包巨型韭菜煎饺 · 传统大笼点心",
+    "coords": [
+      22.9438,
+      113.3685
+    ],
+    "scores": {
+      "taste": 9.4,
+      "env": 4.2,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 后厨大盆现拌手包",
+    "visualCheck": "视频实拍阿姨在后厨用不锈钢大盆现拌韭菜鲜肉馅手包煎饺，绝非速冻茶点包。",
+    "aiSnark": "老旧街坊茶居全靠眼疾手快自己抢位，下午两点准时收档下班。点心尺寸大得离谱，眼大肚小千万别乱点，否则只能拜托隔壁桌阿婆帮忙分担。",
+    "quotes": [
+      {
+        "user": "柿柿如意Z罗 · 广东（128赞）",
+        "text": "真的好大好大，实在吃不下，没开吃之前就跟隔壁桌分享了，还好她们不介意"
+      },
+      {
+        "user": "何小鹏推沟里 · 广东（1753赞）",
+        "text": "跟你吃了豪丰、水记，真的份量巨多还好吃，本地朋友都说好吃！"
+      }
+    ]
+  },
+  {
+    "id": "zhongcunmilk",
+    "name": "钟村牛奶甜品店",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "祈福·钟村",
+    "area": "钟村老街市场商圈",
+    "signature": "现撞姜埋奶 · 原只双皮奶",
+    "coords": [
+      22.9825,
+      113.3188
+    ],
+    "scores": {
+      "taste": 9.4,
+      "env": 4.2,
+      "service": 5.0
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 鲜水牛奶现撞现炖",
+    "visualCheck": "老街传统甜品铺，鲜水牛奶凝结厚奶皮，可顺路解锁钟村老街小吃。",
+    "aiSnark": "全网最狠“家族内幕级”截胡：外地游客都在找网红健民牛奶，本地街坊反手爆出亲戚瓜——“健民一般，钟村他姐开的这家不是同一家，好吃太多！”",
+    "quotes": [
+      {
+        "user": "Sylviahuo · 广东（157赞）",
+        "text": "健民一般，他姐开钟村牛奶更好…不是一家的，他姐的，好吃多了"
+      }
+    ]
+  },
+  {
+    "id": "boji",
+    "name": "波记醉鹅",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "环境简陋"
+    ],
+    "region": "沙湾·沙头",
+    "area": "沙头街沙头新村内巷",
+    "signature": "农家米酒火焰焖醉鹅 · 鹅汁捞面",
+    "coords": [
+      22.9522,
+      113.3445
+    ],
+    "scores": {
+      "taste": 9.4,
+      "env": 3.7,
+      "service": 4.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 桌边铁锅米酒点火现焖",
+    "visualCheck": "村屋自建房排档，生铁锅桌边倒入整支米酒点火挥发酒气，浓郁酱汁挂鹅肉。",
+    "aiSnark": "深藏在沙头新村村屋巷弄里，门脸低调得像闯进别人家客厅；多位广东网友在评论区追着质问博主：“市桥都去了居然不去沙头新村吃波记醉鹅？”",
+    "quotes": [
+      {
+        "user": "陈三日 · 广东",
+        "text": "沙头新村里面的波记醉鹅超级好吃"
+      },
+      {
+        "user": "Cathy Lim · 广东",
+        "text": "博主，市桥你都去了，怎么不去沙头村吃醉鹅"
+      }
+    ]
+  },
+  {
+    "id": "juxinglong",
+    "name": "聚兴隆甜品",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥清河东路（何贤医院对面）",
+    "signature": "传统石磨黑芝麻糊 · 凤凰奶糊",
+    "coords": [
+      22.9398,
+      113.3724
+    ],
+    "scores": {
+      "taste": 9.3,
+      "env": 4.4,
+      "service": 5.2
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 老铺每日石磨现熬",
+    "visualCheck": "开在老医院对面的街坊糖水铺，米香浓稠顺滑，毫无工业冲调粉感。",
+    "aiSnark": "毫无打卡滤镜的医院对面老铺，却是市桥土著用来反向截胡网红“陈茶馆”的童年白月光——甚至逼得原视频博主当场回复承认：“那家确实更好吃”。",
+    "quotes": [
+      {
+        "user": "见攰就唞下 · 广东",
+        "text": "市桥local觉得陈茶馆的芝麻糊一般，还得排队半天…推荐去何贤医院对面的聚兴隆，小时候吃到现在"
+      },
+      {
+        "user": "Kimjuncotton_XiaoM · 博主回复",
+        "text": "哦哦哦我也吃过那家！！这期没放，那家确实更好吃哈哈哈"
+      }
+    ]
+  },
+  {
+    "id": "pinwei",
+    "name": "品味农庄",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "环境简陋"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥丹山城郊农庄片区",
+    "signature": "招牌手撕柠檬鸡 · 镬气小炒",
+    "coords": [
+      22.9582,
+      113.3515
+    ],
+    "scores": {
+      "taste": 9.3,
+      "env": 4.3,
+      "service": 5.0
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 走地鸡现斩现拌",
+    "visualCheck": "食客评论区晒图鸡皮爽脆带天然鸡油冻，果香清爽开胃。",
+    "aiSnark": "大棚铁皮屋配塑料凳，位置偏、蚊虫多，但只要那盘皮爽肉滑的柠檬鸡端上桌，挑剔的番禺本地人立刻盖章认证这趟没白跑。",
+    "quotes": [
+      {
+        "user": "白面馒头onetwo · 广东（246赞）",
+        "text": "看到那个品味农庄我就知道这个攻略靠谱了，本地人表示柠檬鸡好好吃"
+      }
+    ]
+  },
+  {
+    "id": "lirendong",
+    "name": "本地肠粉（里仁洞店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "环境简陋",
+      "巷深难找"
+    ],
+    "region": "南村·万博",
+    "area": "南村镇里仁洞村内巷",
+    "signature": "菜市场起家现磨米浆肠粉",
+    "coords": [
+      22.9965,
+      113.3442
+    ],
+    "scores": {
+      "taste": 9.2,
+      "env": 3.6,
+      "service": 4.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 现磨米浆现拉现蒸",
+    "visualCheck": "抽屉现蒸米皮薄透起大泡，淋熟花生油与自煲豉油皇。",
+    "aiSnark": "早年直接开在菜市场里，村巷曲折不是熟人带路极难找，桌椅简陋至极；但老饕直接放话：出品比网红肠粉店高出一截。",
+    "quotes": [
+      {
+        "user": "广东本地食客",
+        "text": "肠粉可以，之前系市场开，不是本地人好难稳，比佳乐好吃。"
+      },
+      {
+        "user": "傑Gor · 广东（184赞）",
+        "text": "里仁洞肠粉，明天过去吃，就近"
+      }
+    ]
+  },
+  {
+    "id": "xusheng",
+    "name": "旭升美食",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "服务随缘",
+      "环境简陋"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥地铁站大北路老巷",
+    "signature": "阿姨猛火炒面 · 铁板饭 · 生滚粥",
+    "coords": [
+      22.9496,
+      113.3618
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 3.8,
+      "service": 4.5
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 煤气黑铁锅猛火现炒",
+    "visualCheck": "视频后厨特写全阿姨班底单手颠黑铁锅炒面，灶边摆满现切新鲜瘦肉片与青葱。",
+    "aiSnark": "白瓷砖老窄厨房毫无环境可言，早高峰阿姨忙到头都不抬；但黑铁锅颠出的焦香镬气与滚烫铁板，是商场连锁店永远给不了的市井底气。",
+    "quotes": [
+      {
+        "user": "Kenneth_ · 广东",
+        "text": "这是真会吃，老市桥人认证了"
+      },
+      {
+        "user": "一一哈哈 · 广东（37赞）",
+        "text": "吃过了，粥很鲜甜，让我惊艳的还是铁板真的巨好吃"
+      }
+    ]
+  },
+  {
+    "id": "huangchunfa",
+    "name": "黄纯发清汤腩",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥老城区街巷",
+    "signature": "30+ 清汤爽腩/坑腩 · 白粥奶茶",
+    "coords": [
+      22.9412,
+      113.3635
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 4.4,
+      "service": 5.0
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 牛骨原汤慢煲",
+    "visualCheck": "特写爽腩筋膜分明、汤底清亮见底配手撕葱丝，无任何浓稠勾芡调料包痕迹。",
+    "aiSnark": "门面低调朴素，搜店名极易误入外地同名网红面馆。不做重油重辣噱头，纯粹靠一碗清甜牛骨原汤坑腩配白粥留住老主顾。",
+    "quotes": [
+      {
+        "user": "yy · 广东",
+        "text": "为什么我搜黄纯发出来都是外地网红面馆（认准市桥老铺清汤腩）"
+      }
+    ]
+  },
+  {
+    "id": "xuanji",
+    "name": "轩记鱼粥肠粉",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "不好停车"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥大南路老街（陈茶馆旁）",
+    "signature": "生滚无骨鱼片粥 · 老式布拉肠",
+    "coords": [
+      22.9364,
+      113.3612
+    ],
+    "scores": {
+      "taste": 8.9,
+      "env": 4.0,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 生滚鲜切鱼片粥",
+    "visualCheck": "紧挨网红打卡街却零营销的老旧粥粉店，几届市桥中学生的放学饭堂。",
+    "aiSnark": "就在排长队的网红糖水铺几步路外，门脸旧得外地游客看都不看一眼，却是本地高中生晚自习后雷打不动钻进去喝一碗热鱼粥的老地方。",
+    "quotes": [
+      {
+        "user": "Catching · 老校友",
+        "text": "陈茶馆附近那个轩记鱼粥肠粉还可以，我们高中经常吃的"
+      }
+    ]
+  },
+  {
+    "id": "chenchaguan",
+    "name": "陈茶馆（大南路老铺）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "不好停车"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥大南路老骑楼街",
+    "signature": "石磨芝麻糊 · 杏仁糊",
+    "coords": [
+      22.935,
+      113.359
+    ],
+    "scores": {
+      "taste": 8.7,
+      "env": 4.5,
+      "service": 4.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 四十年石磨慢火熬糊",
+    "visualCheck": "游客排长队高频打卡机位，老街巷道极窄且周边停车环境堪忧。",
+    "aiSnark": "开在老骑楼里的四十年石磨糖水铺，生磨杏仁糊与绿豆沙醇厚绵密；但因名气太大游客扎堆经常排长队，且老巷极难停车（自驾务必停远点步行进入）。",
+    "quotes": [
+      {
+        "user": "见攰就唞下 · 广东",
+        "text": "市桥local觉得陈茶馆的芝麻糊一般，还得排队半天"
+      },
+      {
+        "user": "豆奶 · 广东",
+        "text": "陈茶馆停车小心有扎胎钉，琴日食完喜提80磨菇钉"
+      }
+    ]
+  },
+  {
+    "id": "yaoji_hualong",
+    "name": "腰记饭店（化龙四十年老店）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "石碁·石楼·化龙",
+    "area": "化龙镇龙源路老街",
+    "signature": "古法蚝油干逼鸡 · 柚皮焖鱼肠",
+    "coords": [
+      23.0235,
+      113.4562
+    ],
+    "scores": {
+      "taste": 9.6,
+      "env": 4.0,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 传统生铁锅手工功夫粤菜",
+    "visualCheck": "近40年南番顺家常老店，柚皮焖鱼肠手工刮洗焖透，现宰干逼鸡皮脆肉嫩。",
+    "aiSnark": "抖音万赞评论区被番禺老饕反复提名的殿堂级苍蝇老馆。装修停留在上世纪九十年代，但一道濒临失传的柚皮焖鱼肠和干逼鸡足以让市区食客驱车40公里朝圣。",
+    "quotes": [
+      {
+        "user": "滢滢不是一只 · 广东（1348赞）",
+        "text": "作为番禺本地人，联丰美食、腰记也值得去"
+      },
+      {
+        "user": "老广寻味记",
+        "text": "开了快四十年，柚皮吸满鱼肠甘香完全没腥味，干逼鸡一绝"
+      }
+    ]
+  },
+  {
+    "id": "dakezhu",
+    "name": "富华大可猪猪杂粥",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "深夜营业",
+      "服务随缘",
+      "环境简陋"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥富华东路宵夜街",
+    "signature": "深夜黑毛猪杂粥 · 姜葱炒生肠",
+    "coords": [
+      22.9488,
+      113.3696
+    ],
+    "scores": {
+      "taste": 9.4,
+      "env": 3.8,
+      "service": 4.5
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 深夜屠场黑毛猪直供",
+    "visualCheck": "丝苗米慢熬起胶粥底，午夜现切黑毛猪猪心猪肝生肠现滚。",
+    "aiSnark": "富华路夜猫子据点，晚上十一点后大排档塑料桌摆满街边，人声鼎沸毫无隐私，但黑毛猪杂脆嫩鲜甜无敌。",
+    "quotes": [
+      {
+        "user": "番禺宵夜党",
+        "text": "午夜十二点还在抢猪腰和生肠，粥底绵滑鲜甜，去晚没靓部位"
+      }
+    ]
+  },
+  {
+    "id": "haohaomiandian",
+    "name": "好好面店（北丽园仓库牛杂）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "环境简陋"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥北丽园老旧小区内",
+    "signature": "微甜清汤牛杂 · 竹升云吞面 · 玻璃瓶汽水",
+    "coords": [
+      22.9452,
+      113.3622
+    ],
+    "scores": {
+      "taste": 9.3,
+      "env": 3.3,
+      "service": 4.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 数十年老卤牛骨汤现熬",
+    "visualCheck": "居民楼底对开小仓库支起折叠桌，老锅慢炖清汤牛肠牛膀配竹升面。",
+    "aiSnark": "环境偏科到极致——直接坐在老小区一楼对开仓库里嗦面喝玻璃瓶汽水！夏天闷热局促，却是几代市桥人从小吃到大的清汤牛杂神店。",
+    "quotes": [
+      {
+        "user": "市桥老街坊",
+        "text": "坐在仓库里吃牛杂配樽装汽水，汤底清甜牛膀软糯，吃了二十多年"
+      }
+    ]
+  },
+  {
+    "id": "yingyiniiuza",
+    "name": "英姨牛杂",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "环境简陋"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥光明南路（新华书店斜对面）",
+    "signature": "秘制药材浓酱牛杂 · 无渣甜萝卜",
+    "coords": [
+      22.9405,
+      113.3598
+    ],
+    "scores": {
+      "taste": 9.2,
+      "env": 3.7,
+      "service": 4.9
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 车仔档起家药材老卤",
+    "visualCheck": "大铜锅翻滚秘制浓酱牛肚牛筋，白萝卜吸饱琥珀色卤汁通透无渣。",
+    "aiSnark": "当年新华书店门口推车仔起家的老档口，店面窄到转身都难，但浓香药材牛杂配甜辣酱一口瞬间拉回学生时代。",
+    "quotes": [
+      {
+        "user": "番禺中学老生",
+        "text": "放学必去新华书店对面整一碗英姨牛杂，萝卜比肉还抢手"
+      }
+    ]
+  },
+  {
+    "id": "wanxingxiaoshi",
+    "name": "万兴小食（兄弟明火煲仔饭）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "现做等餐久",
+      "服务随缘",
+      "环境简陋"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥老城内街巷口",
+    "signature": "明火田鸡煲仔饭 · 腊味双拼黄金饭焦",
+    "coords": [
+      22.9426,
+      113.3562
+    ],
+    "scores": {
+      "taste": 9.4,
+      "env": 3.6,
+      "service": 4.4
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 传统瓦煲生米猛火现焗",
+    "visualCheck": "几兄弟轮番看火转煲，现杀田鸡铺在丝苗米上焗出整片金黄脆锅巴。",
+    "aiSnark": "脾气直率的老城区兄弟苍蝇馆，饭点等一煲饭要二十多分钟急不得，油烟味重，但用勺子刮下整张焦香锅巴时一切等待都值了。",
+    "quotes": [
+      {
+        "user": "煲仔饭控 · 广东",
+        "text": "市桥煲仔饭天花板，田鸡嫩滑，底下的黄金饭焦又薄又脆"
+      }
+    ]
+  },
+  {
+    "id": "changshengtangba",
+    "name": "昌盛汤吧",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥大北路/桥兴商圈",
+    "signature": "原盅老火靓汤 · 荷叶蒸饭",
+    "coords": [
+      22.9508,
+      113.3602
+    ],
+    "scores": {
+      "taste": 8.9,
+      "env": 4.5,
+      "service": 5.1
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 瓦盅慢火隔水现炖",
+    "visualCheck": "抖音市桥站攻略高票上榜，一排排传统瓦盅蒸汽腾腾炖足钟数。",
+    "aiSnark": "专治打工人外卖胃的市桥老牌炖汤铺，桌椅紧凑翻台快，十几二十块一盅真材实料老火汤，街坊认可度极高。",
+    "quotes": [
+      {
+        "user": "Geling · 广东",
+        "text": "这么多家店，我一眼就认出昌盛汤吧和添味味鱼粥，市桥老熟人了"
+      }
+    ]
+  },
+  {
+    "id": "tianweiweiyuzhou",
+    "name": "添味味鱼粥",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥东沙/捷进路片区",
+    "signature": "现杀生滚鲩鱼片粥 · 椒盐鱼骨",
+    "coords": [
+      22.9476,
+      113.3662
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 4.0,
+      "service": 4.7
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 活鱼现杀薄切生滚",
+    "visualCheck": "滚烫白粥底冲入薄如蝉翼带皮鱼片，撒姜丝葱花花生油鲜甜无比。",
+    "aiSnark": "夜里人声嘈杂的街边鱼粥老铺，地面偶尔湿滑，但鱼片爽脆无泥腥、鱼骨煎焗香脆下酒，本地人宵夜常驻点。",
+    "quotes": [
+      {
+        "user": "yu^77 · 广东",
+        "text": "他推荐的第十家添味味鱼粥真的鲜，晚上去喝一碗浑身舒坦"
+      }
+    ]
+  },
+  {
+    "id": "dayoujiujia",
+    "name": "大有酒家",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "份量实在"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥桥南/环城老街区",
+    "signature": "怀旧推车早茶 · 传统粤式大排档小炒",
+    "coords": [
+      22.9318,
+      113.3625
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 4.6,
+      "service": 4.9
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 老师傅手工点心与现炒粤菜",
+    "visualCheck": "28.7万赞番禺合集首推老字号，黄色塑料桌布配不锈钢盘猛火小炒。",
+    "aiSnark": "没有精致摆盘的老派街坊酒家，大厅吵得像菜市场，阿姐嗓门洪亮，但碟头巨大、镬气澎湃。",
+    "quotes": [
+      {
+        "user": "富士山上 · 广东（201赞）",
+        "text": "有大有、五记、食健坊，证明这个攻略是真的懂番禺"
+      }
+    ]
+  },
+  {
+    "id": "shuiji",
+    "name": "水记美食",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "服务随缘",
+      "环境简陋",
+      "份量实在"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥西园/环城西路老巷",
+    "signature": "大碟头家常小炒 · 豉汁炒花甲 · 啫啫生肠",
+    "coords": [
+      22.9388,
+      113.3532
+    ],
+    "scores": {
+      "taste": 9.2,
+      "env": 3.8,
+      "service": 4.5
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 街边炉头猛火爆炒",
+    "visualCheck": "铁盘装菜份量惊人，猛火快炒洋葱青椒生肠油亮挂汁。",
+    "aiSnark": "典型番禺大件夹抵食苍蝇馆，环境简陋到只有风扇呼呼吹，三个人点四个菜绝对吃不完兜着走。",
+    "quotes": [
+      {
+        "user": "何小鹏推沟里 · 广东（1753赞）",
+        "text": "吃了豪丰、水记，真的份量巨多还好吃，本地朋友都夸！"
+      }
+    ]
+  },
+  {
+    "id": "wuji",
+    "name": "五记饭店",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "不好停车"
+    ],
+    "region": "沙湾·沙头",
+    "area": "沙头/市桥西郊村道",
+    "signature": "白切走地鸡 · 姜葱炒牛肉 · 乡下蒸肉饼",
+    "coords": [
+      22.9495,
+      113.3468
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 4.0,
+      "service": 4.7
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 乡下老灶现做家常粤菜",
+    "visualCheck": "手工剁肉饼见颗粒感，白切鸡骨带微红皮爽肉滑。",
+    "aiSnark": "藏在村道旁毫无门面设计的村民饭堂，去晚没车位，全是周边开摩托来斩料吃饭的本地叔伯。",
+    "quotes": [
+      {
+        "user": "番禺老食客",
+        "text": "五记吃了十几年，肉饼手剁绝非机器绞肉，鸡有小时候的鸡味"
+      }
+    ]
+  },
+  {
+    "id": "shijianfang",
+    "name": "食健坊",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "饭点排队久"
+    ],
+    "region": "市桥·桥南",
+    "area": "桥南街市良路片区",
+    "signature": "药膳浸鸡 · 家乡碌鹅 · 五柳炸蛋",
+    "coords": [
+      22.9242,
+      113.3645
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 4.8,
+      "service": 5.2
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 街坊明档现烹",
+    "visualCheck": "汤色清润药材足，五柳炸蛋外焦里嫩酸甜醒胃。",
+    "aiSnark": "桥南街坊家庭聚餐老据点，装修朴实无华、周末等位吵闹，但出品稳扎稳打从不糊弄熟客。",
+    "quotes": [
+      {
+        "user": "桥南住户",
+        "text": "家里懒得煮饭就下楼去食健坊，五柳炸蛋小朋友每次清盘"
+      }
+    ]
+  },
+  {
+    "id": "xiaofeidapaidang",
+    "name": "小肥大排档",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "服务随缘",
+      "环境简陋"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥富华/康乐夜宵片区",
+    "signature": "砂锅粥 · 椒盐赖尿虾 · 湿炒牛河",
+    "coords": [
+      22.9516,
+      113.365
+    ],
+    "scores": {
+      "taste": 9.2,
+      "env": 3.6,
+      "service": 4.4
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 夜宵明档猛火快炒",
+    "visualCheck": "1348赞本地网友首推大排档，湿炒牛河锅气十足芽菜爽脆。",
+    "aiSnark": "在抖音大V视频底下被番禺土著置顶截胡的夜宵王牌，桌椅直接摆到巷口，烟火气冲天。",
+    "quotes": [
+      {
+        "user": "滢滢不是一只 · 广东（1348赞）",
+        "text": "作为番禺本地人，首推小肥大排档、联丰美食！"
+      }
+    ]
+  },
+  {
+    "id": "niubiao_qifu",
+    "name": "牛肉彪潮汕牛肉火锅（祈福店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "祈福·钟村",
+    "area": "钟屏岔道近祈福新邨段",
+    "signature": "每日鲜切五花趾 · 匙柄 · 手锤生牛丸",
+    "coords": [
+      22.9685,
+      113.3248
+    ],
+    "scores": {
+      "taste": 9.2,
+      "env": 4.9,
+      "service": 5.4
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 明档挂肉现点现切",
+    "visualCheck": "透明玻璃明档师傅手起刀落现切吊龙五花趾，立盘不倒。",
+    "aiSnark": "祈福与钟村街坊公认的吃肉食堂，饭点人声嘈杂地板微滑，但牛肉新鲜度吊打商场高价连锁火锅。",
+    "quotes": [
+      {
+        "user": "祈福业主群推荐",
+        "text": "就在钟屏岔道旁，不想在缤纷汇排网红店就来牛肉彪，五花趾脆弹绝了"
+      }
+    ]
+  },
+  {
+    "id": "mohuafandian",
+    "name": "莫华饭店（钟村三宝老店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "环境简陋"
+    ],
+    "region": "祈福·钟村",
+    "area": "钟村镇人民路老街",
+    "signature": "传统和味龙虱 · 桂花蝉 · 镬气小炒",
+    "coords": [
+      22.9852,
+      113.3156
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 3.9,
+      "service": 4.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 广府乡土古法现制",
+    "visualCheck": "数十年钟村乡土粤菜活化石，生猛河鲜与传统钟村风味现点现做。",
+    "aiSnark": "硬核老广猎奇与寻味圣地！老旧二层小楼毫无修饰，外地游客看到“钟村三宝”可能瞳孔地震，却是番禺老饕心中的传奇老字号。",
+    "quotes": [
+      {
+        "user": "Jerix_Huang · 广东",
+        "text": "去番禺不吃钟村三宝？莫华开了几十年才是真地道"
+      }
+    ]
+  },
+  {
+    "id": "jinshuiloutai",
+    "name": "近水楼台文化农庄",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "现做等餐久",
+      "服务随缘"
+    ],
+    "region": "祈福·钟村",
+    "area": "大夫山与滴水岩交界山脚",
+    "signature": "古灶柴火三杯碌鸡 · 20年陈皮老姜鹅",
+    "coords": [
+      22.9575,
+      113.3065
+    ],
+    "scores": {
+      "taste": 9.3,
+      "env": 5.6,
+      "service": 5.2
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 土灶柴火现焖现烧",
+    "visualCheck": "山脚鱼塘木棚土灶，禾秆草配老陈皮慢火焖鹅香气扑鼻。",
+    "aiSnark": "藏在大夫山角落的真柴火农庄，山路弯绕蚊虫多、服务全靠吼，但柴火土灶焖出来的三杯鸡皮红肉滑，城里煤气炉根本做不出。",
+    "quotes": [
+      {
+        "user": "周末觅食党",
+        "text": "逛完大夫山必去，陈皮老姜鹅连骨头都入味，汁水拌饭能炫三碗"
+      }
+    ]
+  },
+  {
+    "id": "zhongshanrenjia",
+    "name": "中山人家（钟村大夫山店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "祈福·钟村",
+    "area": "大夫山北门斜对面·钟一美食城",
+    "signature": "一鱼多吃脆肉鲩 · 爆汁红烧乳鸽",
+    "coords": [
+      22.9742,
+      113.3118
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 4.8,
+      "service": 5.0
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 吊水脆肉鲩现杀现片",
+    "visualCheck": "大水池养足日子的脆肉鲩现捞现起片，清水打边炉爽脆弹牙。",
+    "aiSnark": "钟一村街坊大饭堂，大厅像摆喜酒一样热闹喧哗，乳鸽撕开滚烫飙汁，性价比极稳。",
+    "quotes": [
+      {
+        "user": "钟村老街坊",
+        "text": "大夫山北门出来直奔这家，脆肉鲩鱼腩烫十秒脆到弹牙"
+      }
+    ]
+  },
+  {
+    "id": "guangyuanfeng",
+    "name": "广源丰·味稻王（大夫山柴火农庄）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "现做等餐久"
+    ],
+    "region": "祈福·钟村",
+    "area": "大夫山森林公园南侧农庄带",
+    "signature": "柴火生焗黄鳝饭 · 荔枝木烧鹅",
+    "coords": [
+      22.9528,
+      113.3152
+    ],
+    "scores": {
+      "taste": 9.2,
+      "env": 4.3,
+      "service": 4.7
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 现杀黄鳝拆骨柴火瓦煲",
+    "visualCheck": "一字排开大土灶烧柴火，黄鳝血与鳝丝焖进丝苗米结出焦脆饭焦。",
+    "aiSnark": "烟熏火燎的原生态柴火大棚，夏天坐灶边热到出汗，但一掀盖满屋黄鳝丝苗米香直接让人沦陷。",
+    "quotes": [
+      {
+        "user": "广州老饕自驾团",
+        "text": "冲着柴火黄鳝饭和荔枝木烧鹅来的，锅巴香脆无敌"
+      }
+    ]
+  },
+  {
+    "id": "chaosheng_qifu",
+    "name": "潮昇潮汕菜馆（祈福市广路店）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "祈福·钟村",
+    "area": "祈福新邨市广路沿街底商",
+    "signature": "生猛膏蟹砂锅粥 · 姜葱炒三目蟹 · 卤水鹅肝",
+    "coords": [
+      22.9748,
+      113.3365
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 4.8,
+      "service": 5.3
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 门口海鲜池现捞现煲",
+    "visualCheck": "祈福老住户反向安利的沿街海鲜砂锅粥，虾蟹现杀入粥鲜甜稠滑。",
+    "aiSnark": "不想在祈福缤纷汇商场里吃连锁店时，老住户都会默默拐出来去市广路底商吃这锅鲜掉眉毛的膏蟹粥。",
+    "quotes": [
+      {
+        "user": "祈福老业主",
+        "text": "缤纷汇逛累了直接去市广路喝海鲜粥，三目蟹肉质清甜饱满"
+      }
+    ]
+  },
+  {
+    "id": "qifulaoqu_shaola",
+    "name": "祈福A区街坊斩料烧腊面档",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "环境简陋"
+    ],
+    "region": "祈福·钟村",
+    "area": "祈福新邨老组团社区内街",
+    "signature": "明炉蜜汁叉烧 · 脆皮烧肉 · 云吞牛腩面",
+    "coords": [
+      22.9765,
+      113.3292
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 3.8,
+      "service": 4.7
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 社区老档每日出炉斩料",
+    "visualCheck": "玻璃档口挂满焦糖色半肥瘦叉烧与金黄麻皮烧肉，街坊排队斩料回家。",
+    "aiSnark": "游客只知道逛外面的欧式商业街，老祈福香港阿伯却天天拎着环保袋钻进老组团底商斩半斤肥叉配碟油菜。",
+    "quotes": [
+      {
+        "user": "居番港人陈生",
+        "text": "住祈福十几年，真正靓叉烧同云吞面其实藏喺老区街铺度"
+      }
+    ]
+  },
+  {
+    "id": "tongjisongmei",
+    "name": "同记送美（同记美食）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "服务随缘",
+      "环境简陋"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥老城内巷居民楼下",
+    "signature": "传统白切鸡 · 豉油皇猪杂 · 啫啫煲",
+    "coords": [
+      22.9445,
+      113.3586
+    ],
+    "scores": {
+      "taste": 9.3,
+      "env": 3.6,
+      "service": 4.5
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 生猛食材明火快炒",
+    "visualCheck": "鸡皮爽滑泛黄油光，砂锅啫啫煲端上桌还在滋滋作响。",
+    "aiSnark": "名字土气、装修接近零分的市桥老字号苍蝇馆，一到晚饭时间整条窄巷飘满啫啫酱香。",
+    "quotes": [
+      {
+        "user": "老市桥食评",
+        "text": "同记只白切鸡真系有鸡味，皮爽肉滑，街坊吃咗十几年"
+      }
+    ]
+  },
+  {
+    "id": "zhonghuajiaozi",
+    "name": "中华饺子面馆（大南路老铺）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "环境简陋",
+      "不好停车"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥大南路老骑楼片区",
+    "signature": "秘制萝卜牛杂 · 传统牛腩竹升面 · 韭菜煎饺",
+    "coords": [
+      22.9358,
+      113.3578
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 3.9,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 手工包饺与老汤牛腩",
+    "visualCheck": "开了十几年的骑楼小面铺，名字叫饺子馆却因牛腩牛杂被本地人封神。",
+    "aiSnark": "最容易被店名耽误的“偏科生”——外地人以为是北方水饺店路过不进，市桥人却熟门熟路点一碗浓汤牛腩面加净牛杂。",
+    "quotes": [
+      {
+        "user": "大南路原住民",
+        "text": "名字叫中华饺子，其实牛杂和牛腩面才是隐藏必杀技！"
+      }
+    ]
+  },
+  {
+    "id": "gongxingshidian",
+    "name": "公兴食店",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "环境简陋"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥环城中路老街坊区",
+    "signature": "清蒸珠江河鲜 · 豉汁盘龙鳝 · 家常小炒",
+    "coords": [
+      22.9392,
+      113.361
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 3.9,
+      "service": 4.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 现挑河鲜猛火蒸炒",
+    "visualCheck": "传统老式鱼缸养鲜河虾黄骨鱼，现杀现蒸火候精准。",
+    "aiSnark": "老派市桥街坊饭堂，木圆桌配塑料椅，没有菜单噱头，全靠一手地道家常河鲜留住熟客。",
+    "quotes": [
+      {
+        "user": "市桥叔伯食客",
+        "text": "平靓正够镬气，盘龙鳝蒸得刚刚好爽脆弹牙"
+      }
+    ]
+  },
+  {
+    "id": "jialechangfen",
+    "name": "佳乐粥粉面（东沙路老店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥东沙路老社区",
+    "signature": "薄如蝉翼布拉肠粉 · 鲜虾云吞面 · 及第粥",
+    "coords": [
+      22.9462,
+      113.3678
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 4.1,
+      "service": 4.7
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 传统布拉肠与生滚粥",
+    "visualCheck": "米浆薄铺棉布猛火蒸熟刮下，晶莹透亮柔韧爽滑。",
+    "aiSnark": "市桥无人不晓的国民早餐铺，早高峰阿叔阿婆端着铁盘自己找位，十几块钱吃得熨帖扎实。",
+    "quotes": [
+      {
+        "user": "唔知叫乜 · 广东",
+        "text": "我最喜欢吃佳乐肠粉，皮薄滑溜豉油正"
+      }
+    ]
+  },
+  {
+    "id": "dagechacanting",
+    "name": "大哥茶餐厅（西城花园总店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥西丽路西城花园旁",
+    "signature": "爆浆漏奶华 · 冰火菠萝油 · 干炒牛河",
+    "coords": [
+      22.9428,
+      113.3518
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 5.2,
+      "service": 5.3
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 现烘多士与港式拉茶",
+    "visualCheck": "二十余年番禺港风茶档代表，阿华田粉铺满现炸西多士一刀切开流心。",
+    "aiSnark": "市桥港式茶餐厅常青树，桌距窄到背贴背、周末门口排满学生与街坊，但一杯冻柠茶配漏奶华稳如泰山。",
+    "quotes": [
+      {
+        "user": "西丽路吃货",
+        "text": "由细食到大，大哥的漏奶华和干炒牛河在番禺茶餐厅里一直能打"
+      }
+    ]
+  },
+  {
+    "id": "congjixiaochi",
+    "name": "聪记小吃（西丽广场炸串老档）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "环境简陋"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥西丽南路西丽广场巷边",
+    "signature": "广式甜酸酱炸鸡翼 · 炸鱼蛋 · 炸茄瓜",
+    "coords": [
+      22.9395,
+      113.3522
+    ],
+    "scores": {
+      "taste": 8.9,
+      "env": 3.5,
+      "service": 4.7
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 小锅鲜油现点现炸",
+    "visualCheck": "街角简陋档口，刷上广式秘制酸甜酱汁撒白芝麻。",
+    "aiSnark": "连座位都没几张的路边老炸物档，却是西丽路一带90后00后放学兜里揣十块钱就能快乐一下午的青春暗号。",
+    "quotes": [
+      {
+        "user": "市桥95后",
+        "text": "西丽路童年回忆！炸鸡翼涂满酸甜酱，站在路边趁热啃最香"
+      }
+    ]
+  },
+  {
+    "id": "pingyidunpin",
+    "name": "萍姨炖品原盅蒸饭",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "服务随缘"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥西丽片区老街",
+    "signature": "椰子肉炖竹丝鸡 · 豉汁排骨拼肉饼蒸饭",
+    "coords": [
+      22.9442,
+      113.3502
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 4.0,
+      "service": 5.0
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 原盅生米蒸饭与老火炖汤",
+    "visualCheck": "铝钵原盅蒸饭粒粒分明吸饱排骨肉汁，绝非电饭煲大锅白饭浇料理汁。",
+    "aiSnark": "窄小老铺里蒸汽氤氲，萍姨手脚麻利脾气爽快，二十出头有汤有肉有饭，打工人救命食堂。",
+    "quotes": [
+      {
+        "user": "西丽上班族",
+        "text": "椰子炖竹丝鸡清甜不油腻，肉饼蒸饭有妈妈手剁的味道"
+      }
+    ]
+  },
+  {
+    "id": "tuanxiangshushi",
+    "name": "团香熟食店（繁华路斩料老铺）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "饭点排队久",
+      "环境简陋"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥繁华路居民楼底",
+    "signature": "传统挂炉烧鹅 · 蜜汁叉烧 · 豉油鸡",
+    "coords": [
+      22.9492,
+      113.3562
+    ],
+    "scores": {
+      "taste": 9.2,
+      "env": 3.6,
+      "service": 4.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 只做外带堂食简餐的明炉老烧腊",
+    "visualCheck": "档口无堂食噱头，下午四点半刚出炉时整条街坊排长龙斩料回家加菜。",
+    "aiSnark": "连桌椅都懒得摆的纯粹斩料老档！外地博主几乎不拍，但看傍晚排队的番禺师奶人数就知道含金量有多高。",
+    "quotes": [
+      {
+        "user": "繁华路街坊",
+        "text": "屋企来客必去团香斩半只烧鹅加一盒叉烧，肥瘦刚好吃过返寻味"
+      }
+    ]
+  },
+  {
+    "id": "pgking_paigufan",
+    "name": "PGKing港口特色排骨饭",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "深夜营业"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥繁华路宵夜街段",
+    "signature": "原盅排骨腊肠饭 · 清蒸白仓鱼 · 枸杞猪杂汤",
+    "coords": [
+      22.9502,
+      113.3545
+    ],
+    "scores": {
+      "taste": 8.9,
+      "env": 4.1,
+      "service": 4.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 猛火蒸海鱼与原盅蒸排骨",
+    "visualCheck": "新鲜白仓鱼淋滚油豉油鱼肉雪白嫩滑，排骨饭油润喷香。",
+    "aiSnark": "名字洋气得像潮牌店，推门进去却是彻头彻尾的番禺接地气宵夜排骨饭档，深夜出租车司机与夜猫聚集地。",
+    "quotes": [
+      {
+        "user": "市桥夜猫",
+        "text": "半夜肚子饿必去，一盅排骨腊肠饭配条清蒸白仓鱼绝配"
+      }
+    ]
+  },
+  {
+    "id": "panyubinguan",
+    "name": "番禺宾馆·富华宫（大北路地标）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "饭点排队久",
+      "服务随缘"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥大北路130号",
+    "signature": "非遗市桥白卖 · 琥珀光皮乳猪 · 茶香鸡",
+    "coords": [
+      22.9468,
+      113.3608
+    ],
+    "scores": {
+      "taste": 9.4,
+      "env": 7.2,
+      "service": 6.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 国营底蕴名厨手工点心",
+    "visualCheck": "土鲮鱼肉酿入腊肠粒手工捏制“市桥白卖”，光皮乳猪炭火慢烤皮脆如琉璃。",
+    "aiSnark": "番禺人心目中的“小白天鹅”。虽然早茶大厅阿叔阿婆看报喝茶声浪震天、周末拿号等到脾气暴躁，但那笼市桥白卖全广州独此一份。",
+    "quotes": [
+      {
+        "user": "老番禺人",
+        "text": "饮早茶认准番禺宾馆，市桥白卖和光皮乳猪吃了三十年水准没变过"
+      }
+    ]
+  },
+  {
+    "id": "yuwangshiba",
+    "name": "渔旺十八（市良路莲藕名店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "去晚易售罄",
+      "不好停车"
+    ],
+    "region": "市桥·桥南",
+    "area": "桥南街市良路河畔段",
+    "signature": "金牌新垦莲藕三式 · 咸淡水河鲜",
+    "coords": [
+      22.9195,
+      113.3688
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 5.4,
+      "service": 5.3
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 当季松粉新垦藕现炸现煎",
+    "visualCheck": "手打虾胶酿入粉糯莲藕夹香煎，外酥里粉藕丝连绵。",
+    "aiSnark": "主打乡土河鲜与新垦莲藕的大饭店，饭点停车位靠抢，但莲藕三式把番禺水乡食材做出了花。",
+    "quotes": [
+      {
+        "user": "桥南食家",
+        "text": "秋冬季去吃新垦莲藕粉糯化渣，长辈聚餐次次点名这家"
+      }
+    ]
+  },
+  {
+    "id": "shierchongyujia",
+    "name": "十二涌渔家餐厅",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "市桥·桥南",
+    "area": "桥南街南郊内街",
+    "signature": "获奖姜油鹅掌翼 · 黄沙蚬蒸水蛋 · 焖鱼仔",
+    "coords": [
+      22.9228,
+      113.3592
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 4.4,
+      "service": 4.9
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 顺番水乡家常现做",
+    "visualCheck": "鲜沙姜热油浸焗鹅掌翼皮爽入味，河鲜每日新到。",
+    "aiSnark": "不靠网红推流、全凭桥南熟客口口相传的水乡菜馆，门面低调但姜油鹅掌翼啃起来根本停不下嘴。",
+    "quotes": [
+      {
+        "user": "南郊街坊",
+        "text": "姜油鹅掌翼超级入味，每次和朋友小酌必点两份"
+      }
+    ]
+  },
+  {
+    "id": "jinGang_chacanting",
+    "name": "金港茶餐厅（市桥十年老店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "份量实在"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥地铁站周边百越商圈",
+    "signature": "黑椒铁板牛扒饭 · 公司三文治 · 丝袜奶茶",
+    "coords": [
+      22.9522,
+      113.3595
+    ],
+    "scores": {
+      "taste": 8.9,
+      "env": 4.6,
+      "service": 4.9
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 传统港式铁板现煎",
+    "visualCheck": "抖音市桥攻略开篇实拍：滚烫黑铁板淋黑椒汁滋滋冒白烟。",
+    "aiSnark": "卡座磨得发亮的老式港味茶餐厅，没有花哨网红摆盘，胜在碟头足、铁板烫口，附近上班族十年如一日的饭堂。",
+    "quotes": [
+      {
+        "user": "市桥地铁通勤族",
+        "text": "开了十几年，铁板牛扒饭和公司三文治还是读书时候那个味"
+      }
+    ]
+  },
+  {
+    "id": "maomingsifangcai",
+    "name": "茂名私房菜（市桥巷弄粤西馆）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥捷进中路内巷",
+    "signature": "电白香油鸡 · 水东芥菜 · 捞粉",
+    "coords": [
+      22.9532,
+      113.3568
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 4.1,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 粤西花生油与阉鸡现斩",
+    "visualCheck": "黄亮土榨花生油淋现斩阉鸡配沙姜豉油，捞粉柔滑喷香。",
+    "aiSnark": "藏在市桥居民巷里的粤西驻番办事处，铺面不起眼，那一勺灵魂熟花生油香得隔壁巷都能闻见。",
+    "quotes": [
+      {
+        "user": "阿邓攻略课代表",
+        "text": "市桥十店之一，香油鸡同捞粉油香绝了，性价比极高"
+      }
+    ]
+  },
+  {
+    "id": "lewanmianguan",
+    "name": "乐丸面馆",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "高峰需拼桌"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥光明北路片区",
+    "signature": "手打弹牙牛筋丸面 · 猪手捞面",
+    "coords": [
+      22.9512,
+      113.3578
+    ],
+    "scores": {
+      "taste": 8.8,
+      "env": 4.3,
+      "service": 4.9
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 手打鲜肉丸配大地鱼汤",
+    "visualCheck": "手打牛丸咬开爆肉汁，猪手焖得胶质满满。",
+    "aiSnark": "市桥学生与街坊快手解决午餐的小面铺，座位挤但十几块钱一碗竹升面诚意满满。",
+    "quotes": [
+      {
+        "user": "光明北街坊",
+        "text": "牛丸爽脆弹牙无淀粉感，加份南乳猪手超正"
+      }
+    ]
+  },
+  {
+    "id": "canjibaozaifan",
+    "name": "灿记煲仔饭",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "现做等餐久",
+      "环境简陋"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥西坊/环城西路片区",
+    "signature": "窝蛋牛肉煲仔饭 · 腊肠排骨饭",
+    "coords": [
+      22.9372,
+      113.3508
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 3.8,
+      "service": 4.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 瓦煲现焗生滚猪红汤",
+    "visualCheck": "窝蛋戳破拌入热辣丝苗米与甜豉油，锅底焦香酥脆。",
+    "aiSnark": "风扇老铺烟火气爆棚，高峰期等煲要耐心，但一口窝蛋牛肉混着脆饭焦绝对治愈。",
+    "quotes": [
+      {
+        "user": "煲仔饭老饕",
+        "text": "灿记系市桥平价煲仔饭代表，腊味油香渗入米芯"
+      }
+    ]
+  },
+  {
+    "id": "xinhui_shaoelaifen",
+    "name": "新辉厚街烧鹅濑粉",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "高峰需拼桌"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥富华中路沿街",
+    "signature": "脆皮烧鹅肶濑粉 · 卤水鹅肾鹅肠",
+    "coords": [
+      22.9498,
+      113.3642
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 4.2,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 明档挂炉烧鹅配高汤濑粉",
+    "visualCheck": "现斩烧鹅肶浸入微甜药材鹅骨清汤，濑粉爽滑挂汤。",
+    "aiSnark": "店小人多常要搭台，想吃原只烧鹅腿必须赶在中午十二点前冲进去喊老板留肶。",
+    "quotes": [
+      {
+        "user": "烧鹅腿狂魔",
+        "text": "烧鹅皮脆油脂香，浸一半在濑粉汤里吃简直神仙吃法"
+      }
+    ]
+  },
+  {
+    "id": "julongzhimahu",
+    "name": "聚隆芝麻糊",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "环境简陋",
+      "不好停车"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥老街巷弄",
+    "signature": "纯手工炒香石磨芝麻糊 · 核桃糊",
+    "coords": [
+      22.9382,
+      113.362
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 3.9,
+      "service": 5.0
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 传统炒黑芝麻现磨慢煮",
+    "visualCheck": "黑亮浓稠挂勺不泻，入口满嘴烘焙芝麻焦香。",
+    "aiSnark": "同样是市桥土著用来避开大南路网红长队的私藏糊铺，几张小圆凳坐门口几分钟嗦完一碗，地道纯粹。",
+    "quotes": [
+      {
+        "user": "市桥糖水控",
+        "text": "不用去网红店人挤人，聚隆的芝麻糊炒得够香够稠"
+      }
+    ]
+  },
+  {
+    "id": "shawantouchifang",
+    "name": "沙湾偷吃坊农庄",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "沙湾·沙头",
+    "area": "沙湾古镇外围村道边",
+    "signature": "荔枝木烧鹅 · 盐焗掌翼 · 乡下小炒",
+    "coords": [
+      22.9145,
+      113.3385
+    ],
+    "scores": {
+      "taste": 9.2,
+      "env": 4.1,
+      "service": 4.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 村边果木柴炉现烧",
+    "visualCheck": "店名鬼马接地气，果木烤炉现出炉烧鹅皮脆肉嫩汁水丰盈。",
+    "aiSnark": "名字叫“偷吃坊”透着股番禺人的幽默，藏在村路边没熟人带容易开过头，烧鹅一出炉满院飘香。",
+    "quotes": [
+      {
+        "user": "沙湾自驾客",
+        "text": "名字搞笑但出品超认真，烧鹅皮脆不肥腻，每次去古镇都绕去吃"
+      }
+    ]
+  },
+  {
+    "id": "shantangfandian",
+    "name": "山塘饭店（沙湾三十年老店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "环境简陋"
+    ],
+    "region": "沙湾·沙头",
+    "area": "沙湾镇花场路村口",
+    "signature": "平靓正脆皮烧鹅 · 霸王花煲猪踭 · 生炒糯米饭",
+    "coords": [
+      22.9178,
+      113.3432
+    ],
+    "scores": {
+      "taste": 9.4,
+      "env": 3.9,
+      "service": 4.7
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 三十年街坊老灶生炒现烧",
+    "visualCheck": "生炒糯米饭颗颗干爽弹牙洒满腊味花生葱花，老火霸王花汤清润回甘。",
+    "aiSnark": "沙湾人吃了近三十年的乡下大饭堂，毫无网红包装，一碗生炒糯米饭和例牌烧鹅见尽传统粤菜真功夫。",
+    "quotes": [
+      {
+        "user": "沙湾本地叔父",
+        "text": "山塘开了快三十年，霸王花猪踭汤同生炒糯米饭系真正老番禺味"
+      }
+    ]
+  },
+  {
+    "id": "shaoesheng",
+    "name": "烧鹅胜饭店",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "沙湾·沙头",
+    "area": "沙湾镇青萝路沿线",
+    "signature": "果木脆皮烧鹅 · 烧鹅濑粉 · 蜜汁烧排骨",
+    "coords": [
+      22.9212,
+      113.3458
+    ],
+    "scores": {
+      "taste": 9.3,
+      "env": 4.0,
+      "service": 4.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 每日限量果木现烤",
+    "visualCheck": "玻璃烧味间现斩热辣烧鹅，皮如琥珀油脂甘香。",
+    "aiSnark": "被沙湾本地街坊按头安利的平价烧鹅猛人，环境就是普通路边饭店，但烧鹅性价比把景区餐厅按在地上摩擦。",
+    "quotes": [
+      {
+        "user": "沙湾斩料党",
+        "text": "青萝路烧鹅胜，皮脆肉厚汁水多，配碗濑粉绝杀"
+      }
+    ]
+  },
+  {
+    "id": "shaoequan",
+    "name": "烧鹅全餐厅",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "环境简陋"
+    ],
+    "region": "沙湾·沙头",
+    "area": "沙湾/市桥交界荔枝园广场旁",
+    "signature": "金牌烧鹅 · 烧鹅汁捞陈村粉 · 蜜汁烧排骨",
+    "coords": [
+      22.9312,
+      113.3498
+    ],
+    "scores": {
+      "taste": 9.2,
+      "env": 4.1,
+      "service": 4.7
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 日售百只明炉现烤",
+    "visualCheck": "抖音4.6万赞视频上榜老店，滚烫烧鹅原汁浇在薄滑陈村粉上。",
+    "aiSnark": "位置偏到外地网友在抖音评论区担心“吃完打不到车回去”！铁皮棚大排档吵吵闹闹，但烧鹅汁捞陈村粉香到舔盘。",
+    "quotes": [
+      {
+        "user": "鹿璃 · 抖音评论",
+        "text": "去广州玩像烧鹅全这种地方会不会打不到车呀（本地人回：打得到，放心冲！）"
+      }
+    ]
+  },
+  {
+    "id": "qinfangyuan_zongdian",
+    "name": "沙湾沁芳园（安宁路老总店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "高峰需拼桌"
+    ],
+    "region": "沙湾·沙头",
+    "area": "沙湾古镇安宁西街老铺",
+    "signature": "非遗沙湾姜埋奶 · 原只炖双皮奶 · 炸牛奶",
+    "coords": [
+      22.9092,
+      113.3418
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 5.0,
+      "service": 5.0
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 本地水牛奶现撞凝结",
+    "visualCheck": "滚烫水牛奶高冲入老姜汁碗中，静置两分钟凝成嫩滑奶冻。",
+    "aiSnark": "沙湾水牛奶甜品祖师爷级老铺，节假日古镇游客多略显拥挤，认准老总店水牛奶醇厚度依然在线。",
+    "quotes": [
+      {
+        "user": "甜品寻味录",
+        "text": "来沙湾必吃一碗现撞姜埋奶，辛辣老姜汁撞上厚水牛奶暖到胃里"
+      }
+    ]
+  },
+  {
+    "id": "nainiuhuanghou",
+    "name": "沙湾奶牛皇后",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "沙湾·沙头",
+    "area": "沙湾古镇安宁中街",
+    "signature": "窝蛋双皮奶 · 凤凰炒奶糊 · 姜撞奶",
+    "coords": [
+      22.9082,
+      113.3432
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 4.8,
+      "service": 4.9
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 自家牧场水牛奶现做",
+    "visualCheck": "传统广式凤凰炒奶浓稠滑润，双皮奶奶皮厚实起皱。",
+    "aiSnark": "与沁芳园分庭抗礼的古镇水牛奶老字号，板凳窄小翻台飞快，凤凰炒奶糊是懂行老广的隐藏点法。",
+    "quotes": [
+      {
+        "user": "顺番甜品控",
+        "text": "双皮奶顶上那层皱巴巴的厚奶皮骗不了人，真水牛奶才做得出来"
+      }
+    ]
+  },
+  {
+    "id": "zhenyi_shougong",
+    "name": "针姨手作美食（沙湾鱼皮角）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "沙湾·沙头",
+    "area": "沙湾古镇内巷老屋",
+    "signature": "非遗手工鱼皮角 · 传统狗仔粥 · 凉拌爽鱼皮",
+    "coords": [
+      22.9106,
+      113.3405
+    ],
+    "scores": {
+      "taste": 9.3,
+      "env": 4.2,
+      "service": 5.2
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 针姨全手工鲜鲮鱼刮青包制",
+    "visualCheck": "门前现场手打鲮鱼肉擀皮包角，久煮不烂爽滑弹牙。",
+    "aiSnark": "游客路过古镇主街忙着买网红奶茶时，懂吃的老饕直奔巷里找针姨吃一碗鲜掉眉毛的手打鲮鱼皮角和狗仔粥。",
+    "quotes": [
+      {
+        "user": "沙湾原住民",
+        "text": "针姨的鱼皮角全是手工刮鲮鱼青包的，爽脆鲜甜，超市速冻货没法比"
+      }
+    ]
+  },
+  {
+    "id": "dangdangyuntun",
+    "name": "当当云吞（沙湾牛角鲜虾云吞）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "沙湾·沙头",
+    "area": "沙湾古镇周边街坊巷",
+    "signature": "牛角状鲜虾云吞 · 猪骨大地鱼浓汤面",
+    "coords": [
+      22.9125,
+      113.3448
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 4.1,
+      "service": 4.9
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 每日现剥河虾手工包云吞",
+    "visualCheck": "传承百年包法捏成饱满牛角状，金鱼尾薄皮裹着整只爽弹虾仁。",
+    "aiSnark": "不起眼的社区小云吞铺，阿叔阿婆早餐定点打卡处，汤头清澈却带着浓郁烘烤大地鱼鲜香。",
+    "quotes": [
+      {
+        "user": "沙湾早餐党",
+        "text": "云吞个头饱满虾肉爽弹，汤底一喝就知道是用猪骨大地鱼真材实料熬的"
+      }
+    ]
+  },
+  {
+    "id": "zhaiqiufang",
+    "name": "斋球坊（安宁路四代老铺）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "沙湾·沙头",
+    "area": "沙湾安宁路老街",
+    "signature": "四代传承炸面豉 · 豆浆豆腐花 · 薄脆",
+    "coords": [
+      22.9075,
+      113.3412
+    ],
+    "scores": {
+      "taste": 8.9,
+      "env": 4.0,
+      "service": 5.1
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 石磨黄豆古法手制",
+    "visualCheck": "四代人坚守手工豆制品与传统沙湾小食，豆腐花豆香醇厚。",
+    "aiSnark": "几块钱就能吃爽的百年非遗小铺，没有空调雅座，一碗姜汁热豆花配香脆薄脆尽显古镇本味。",
+    "quotes": [
+      {
+        "user": "古镇老街坊",
+        "text": "四代人做一碗豆腐花同炸面豉，平到笑又好食"
+      }
+    ]
+  },
+  {
+    "id": "wangshiruyan",
+    "name": "往事如宴私房菜",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "巷深难找"
+    ],
+    "region": "沙湾·沙头",
+    "area": "沙湾古镇深巷青砖老宅",
+    "signature": "传统手工拆鱼羹 · 蚬肉生菜包 · 沙律虾球",
+    "coords": [
+      22.9115,
+      113.3392
+    ],
+    "scores": {
+      "taste": 9.2,
+      "env": 6.2,
+      "service": 5.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 功夫顺番菜手拆鱼肉",
+    "visualCheck": "鲩鱼煎香手工拆骨起肉丝配胜瓜木耳丝做羹，工序繁复。",
+    "aiSnark": "藏在青砖老屋里的低调功夫菜，不接急单，拆鱼羹真材实料无半根鱼刺，专治吃腻商场预制粤菜的挑剔嘴。",
+    "quotes": [
+      {
+        "user": "粤菜老饕",
+        "text": "现在肯花功夫手拆鱼羹的店不多了，蚬肉生菜包好有意头又惹味"
+      }
+    ]
+  },
+  {
+    "id": "huaidesichu",
+    "name": "怀德私厨（古宅碌鹅）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "巷深难找"
+    ],
+    "region": "沙湾·沙头",
+    "area": "沙湾古镇怀德堂老巷",
+    "signature": "古法酱香碌鹅 · 支竹焖黑山羊煲",
+    "coords": [
+      22.9098,
+      113.3442
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 5.8,
+      "service": 5.5
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 老宅小灶现焖功夫菜",
+    "visualCheck": "整鹅在铁锅中反复滚动收汁（碌鹅），鹅皮挂满浓稠秘制酱色。",
+    "aiSnark": "老祠堂旁改建的私房小馆，巷窄难找且台位少周末必等，但酸甜咸香交织的沙湾碌鹅极其下饭。",
+    "quotes": [
+      {
+        "user": "番禺私房菜地图",
+        "text": "古宅里吃支竹羊腩煲和古法碌鹅，酱汁拌白饭一流"
+      }
+    ]
+  },
+  {
+    "id": "tongfujiujia",
+    "name": "同福酒家（沙湾街坊茶市）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "沙湾·沙头",
+    "area": "沙湾镇中心大道老街",
+    "signature": "怀旧一盅两件 · 猪润烧卖 · 煎酿鲮鱼",
+    "coords": [
+      22.9162,
+      113.3398
+    ],
+    "scores": {
+      "taste": 8.9,
+      "env": 4.5,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 传统早茶厨房手工蒸点",
+    "visualCheck": "大块厚切鲜猪润铺在烧卖顶上爽滑甘香，老茶客坐满全场。",
+    "aiSnark": "游客去古镇景区凑热闹，沙湾本地阿伯早上六点半全聚在同福叹早茶，吵闹接地气但点心便宜实在。",
+    "quotes": [
+      {
+        "user": "沙湾早茶客",
+        "text": "同福饮茶最抵食，猪润烧卖同牛肉球全部手工做"
+      }
+    ]
+  },
+  {
+    "id": "biaoji_nancun",
+    "name": "标记美食（兴南大道深夜猪杂）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "深夜营业",
+      "服务随缘",
+      "环境简陋"
+    ],
+    "region": "南村·万博",
+    "area": "南村镇兴南大道宵夜带",
+    "signature": "午夜12点鲜猪杂粥 · 铁板啫生肠猪肝",
+    "coords": [
+      23.0042,
+      113.3685
+    ],
+    "scores": {
+      "taste": 9.5,
+      "env": 3.8,
+      "service": 4.4
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 20年老字号午夜屠场直供",
+    "visualCheck": "午夜十二点整猪杂准时到店，食客围着案板抢订猪腰生肠现切下锅。",
+    "aiSnark": "番禺南村宵夜界天花板！凌晨一点比白天还塞车，环境油腻嘈杂全靠扯嗓子点单，但那口铁板生肠脆到颅内放烟花。",
+    "quotes": [
+      {
+        "user": "南村夜宵王",
+        "text": "熬到12点等新鲜猪杂到货，铁板猪杂镬气冲天，开了二十年依然封神"
+      }
+    ]
+  },
+  {
+    "id": "enliangzhuzazhou",
+    "name": "恩靓猪杂粥",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "饭点排队久",
+      "服务随缘",
+      "环境简陋"
+    ],
+    "region": "南村·万博",
+    "area": "南村坑头/里仁洞交界村路",
+    "signature": "现切枸杞叶猪杂汤 · 丝苗猪杂粥 · 炒米粉",
+    "coords": [
+      22.9918,
+      113.3562
+    ],
+    "scores": {
+      "taste": 9.2,
+      "env": 3.6,
+      "service": 4.5
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 现挑部位生滚鲜甜",
+    "visualCheck": "排不进标记美食的南村老饕私藏备选，猛火炒米粉配枸杞猪杂汤。",
+    "aiSnark": "当外地人全挤在主干道网红猪杂店排队一小时的时候，坑头村民早就溜进恩靓嗦完两大碗热粥打道回府了。",
+    "quotes": [
+      {
+        "user": "南村坑头街坊",
+        "text": "唔使去主路同人逼，恩靓猪杂一样新鲜爽口，炒米粉超够火候"
+      }
+    ]
+  },
+  {
+    "id": "nancunchaihuoji",
+    "name": "南村老牌柴火鸡饭农庄",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "现做等餐久",
+      "环境简陋"
+    ],
+    "region": "南村·万博",
+    "area": "南村镇市头/草堂果林边",
+    "signature": "柴火土灶黄油大扇鸡饭 · 金黄脆锅巴",
+    "coords": [
+      22.9985,
+      113.3812
+    ],
+    "scores": {
+      "taste": 9.3,
+      "env": 4.1,
+      "service": 4.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 自带鸡圈现抓大扇鸡柴火焖饭",
+    "visualCheck": "抖音刷屏同款番禺柴火鸡饭，鸡油渗入丝苗米焖出整圈焦香锅巴。",
+    "aiSnark": "果林铁皮棚连空调都看缘分，每锅饭现烧柴火至少等半小时起；但掀开木盖鸡香混着柴火焦香扑面而来。",
+    "quotes": [
+      {
+        "user": "广式增肌小分队",
+        "text": "大扇鸡肉质紧实弹牙，精华全在底下那层吸满鸡油的脆锅巴里"
+      }
+    ]
+  },
+  {
+    "id": "jiahuashaoe",
+    "name": "嘉华烧鹅（樟边村大榕树农庄）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "需提前预订"
+    ],
+    "region": "南村·万博",
+    "area": "南村镇樟边村内大榕树旁",
+    "signature": "预订制整只荔枝炭烧鹅 · 鹅杂汤",
+    "coords": [
+      23.0095,
+      113.3915
+    ],
+    "scores": {
+      "taste": 9.4,
+      "env": 4.3,
+      "service": 4.7
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 荔枝炭古法挂炉预订现烧",
+    "visualCheck": "村心老榕树下农家院，荔枝木炭火慢烤皮薄如纸不肥腻。",
+    "aiSnark": "任性到极致——不提前打电话订整只烧鹅基本吃闭门羹！藏在樟边村深处，大榕树下摇着蒲扇啃鹅腿爽翻。",
+    "quotes": [
+      {
+        "user": "樟边村熟客",
+        "text": "一定要提前订！皮薄脆到咔滋响，蘸烧鹅原汁比酸梅酱更显鹅肉清香"
+      }
+    ]
+  },
+  {
+    "id": "zhouzhuangzhu_sangnaji",
+    "name": "周庄主桑拿鸡（南村板桥店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "巷深难找"
+    ],
+    "region": "南村·万博",
+    "area": "南村板桥地铁站周边村巷",
+    "signature": "荷叶无骨桑拿扇鸡 · 药材鸡骨粥底",
+    "coords": [
+      23.0145,
+      113.3742
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 4.6,
+      "service": 5.0
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 现起无骨鸡片蒸汽计时2分钟",
+    "visualCheck": "刀工薄切带皮鸡肉铺荷叶上，高温蒸汽两分钟锁住鲜甜肉汁。",
+    "aiSnark": "万博打工人下班钻进板桥村回血的秘密据点，环境朴素紧凑，蒸完鸡肉再喝底下吸满鸡汁的陈皮粥底鲜到掉眉。",
+    "quotes": [
+      {
+        "user": "万博互联网民工",
+        "text": "每次加班完去板桥蒸一盘桑拿鸡，嫩滑到完全不用蘸酱油"
+      }
+    ]
+  },
+  {
+    "id": "fengkuangdapaidang",
+    "name": "疯狂大排档（兴南大道店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "南村·万博",
+    "area": "南村兴南大道沿线",
+    "signature": "避风塘炒肉蟹 · 啫啫走地鸡煲 · 椒盐九肚鱼",
+    "coords": [
+      23.002,
+      113.3595
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 4.3,
+      "service": 4.7
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 大排档明档双炉头猛火",
+    "visualCheck": "避风塘蒜酥金黄干爽裹满蟹钳，椒盐九肚鱼外酥内嫩如豆腐。",
+    "aiSnark": "音量永远维持在85分贝以上的热血大排档，猜码声与铲锅声齐飞，讲究的就是一口滚烫重镬气。",
+    "quotes": [
+      {
+        "user": "番禺宵夜组",
+        "text": "椒盐九肚鱼同啫啫煲必点，配冰镇珠江纯生绝了"
+      }
+    ]
+  },
+  {
+    "id": "dejiandapaidang",
+    "name": "得间大排档（塘步西村口）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "环境简陋"
+    ],
+    "region": "南村·万博",
+    "area": "万博旁塘步西村内街",
+    "signature": "豉汁蒸钳鱼 · 农家小炒皇 · 咸蛋黄罗氏虾",
+    "coords": [
+      23.0068,
+      113.3482
+    ],
+    "scores": {
+      "taste": 8.9,
+      "env": 3.8,
+      "service": 4.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 城中村夫妻档现点现炒",
+    "visualCheck": "紧挨万博摩天大楼背面的城中村烟火档，小炒皇韭菜花鱿鱼须干香爽口。",
+    "aiSnark": "一墙之隔外面是人均两百的万博CBD漂亮饭，拐进塘步西村人均五十吃到扶墙出，本地租客私藏食堂。",
+    "quotes": [
+      {
+        "user": "塘步西租客",
+        "text": "万博商场排队排到傻，不如过马路进村吃得间小炒"
+      }
+    ]
+  },
+  {
+    "id": "yuelaiyuedian_yusheng",
+    "name": "粤来粤掂·顺德鱼生（四海城旁）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "饭点排队久"
+    ],
+    "region": "南村·万博",
+    "area": "南村汉溪大道四海城片区",
+    "signature": "放血吊水鲩鱼生捞起 · 椒盐鱼骨 · 鱼头粥",
+    "coords": [
+      23.0052,
+      113.3418
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 6.4,
+      "service": 6.0
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 透明无菌鱼生间现放血薄切",
+    "visualCheck": "老师傅行云流水片出晶莹透光鱼生片，配柠檬叶丝蒜片花生油捞起。",
+    "aiSnark": "在商圈里难得不玩虚头巴脑的硬核顺德鱼生专门店，周末等位久，一鱼三吃把整条吊水鲩安排得明明白白。",
+    "quotes": [
+      {
+        "user": "顺德驻番食客",
+        "text": "刀工过硬鱼片薄透无血丝，柠檬叶丝一拌清香爽脆"
+      }
+    ]
+  },
+  {
+    "id": "hefu_panyu",
+    "name": "禾府私房粤菜",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥东环/富华街坊片区",
+    "signature": "招牌黑松露烧鸡 · 手工陈村粉蒸排骨",
+    "coords": [
+      22.9548,
+      113.3665
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 5.6,
+      "service": 5.5
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 私房明厨现烤现蒸",
+    "visualCheck": "抖音3万赞番禺小吃合集评论区高频复购店，陈村粉吸满排骨肉汁。",
+    "aiSnark": "隐藏在居民区周边的实力派小馆，熟客有一周连刷两次的记录，饭点不早去基本没位。",
+    "quotes": [
+      {
+        "user": "罗 · 广东（抖音评论）",
+        "text": "这个星期已经去了禾府2次！"
+      },
+      {
+        "user": "身心献给党 · 广东",
+        "text": "禾府这个确实值得推荐"
+      }
+    ]
+  },
+  {
+    "id": "yuanwei_shiqiao",
+    "name": "原味小食店（二十年放学老铺）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "去晚易售罄",
+      "环境简陋"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥老城学宫街周边",
+    "signature": "怀旧猪肠粉 · 牛腩捞面 · 绿豆海带糖水",
+    "coords": [
+      22.9408,
+      113.3572
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 3.7,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 二十年不变手工混酱小食",
+    "visualCheck": "传统牛腩汁混花生酱芝麻酱淋猪肠粉，几块钱一碟满载童年味。",
+    "aiSnark": "店面小到一眼望穿，桌椅包浆，却是市桥80后90后放学铃一响就百米冲刺去抢位的20年白月光。",
+    "quotes": [
+      {
+        "user": "苍羽 · 广东（抖音评论）",
+        "text": "原味！读书果阵成日放学去吃，转眼20几年前了"
+      }
+    ]
+  },
+  {
+    "id": "likoufu_dashi",
+    "name": "利口福美食（大石朝阳东路老店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "高峰需拼桌"
+    ],
+    "region": "大石·洛溪",
+    "area": "大石街朝阳东路社区",
+    "signature": "全天候手工蒸排骨 · 黑椒牛仔骨 · 牛肉球",
+    "coords": [
+      23.0182,
+      113.3245
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 4.3,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 20多年社区茶居现蒸茶点",
+    "visualCheck": "不锈钢蒸笼叠成小山，豉汁排骨与陈皮牛肉球全天现蒸。",
+    "aiSnark": "此“利口福”非地铁连锁饼屋，而是大石街坊吃了二十多年的传奇平价茶点苍蝇馆！人多吵杂靠拼桌，盲点不踩雷。",
+    "quotes": [
+      {
+        "user": "大石原住民",
+        "text": "朝阳东路老字号，黑椒牛仔骨同蒸排骨由细食到大，抵食夹大件"
+      }
+    ]
+  },
+  {
+    "id": "changxing_baozaifan",
+    "name": "长兴煲仔饭（大石老店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "现做等餐久",
+      "环境简陋"
+    ],
+    "region": "大石·洛溪",
+    "area": "大石街建华路内巷",
+    "signature": "传统瓦煲腊味滑鸡饭 · 窝蛋牛肉饭",
+    "coords": [
+      23.0155,
+      113.3212
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 3.9,
+      "service": 4.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 生米明火瓦煲刮脆饭焦",
+    "visualCheck": "一排明火炉头同时转煲，米粒干爽油润、锅底结出琥珀色大饭焦。",
+    "aiSnark": "大石打工人晚餐硬通货，铺面窄热，等煲二十分钟起步，但淋上秘制甜豉油刮锅巴那一下幸福感爆棚。",
+    "quotes": [
+      {
+        "user": "大石干饭人",
+        "text": "长兴的饭焦永远不会让人失望，窝蛋牛肉拌饭香迷糊了"
+      }
+    ]
+  },
+  {
+    "id": "feijiadapaidang",
+    "name": "肥家大排档（大石地铁站宵夜）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "早收档"
+    ],
+    "region": "大石·洛溪",
+    "area": "大石地铁站周边新月明珠花园旁",
+    "signature": "炭炉砂锅牛杂煲 · 香辣土鸡煲 · 紫苏炒田螺",
+    "coords": [
+      23.0198,
+      113.3185
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 4.0,
+      "service": 4.7
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 砂锅明火猛焖浓香入味",
+    "visualCheck": "砂锅牛杂配炸支竹华丰面咕嘟冒泡，浓酱挂满每根面条。",
+    "aiSnark": "大石年轻夜猫据点，露天桌位烟火气浓重，一煲牛杂加两包华丰面能从十点吹水到凌晨两点。",
+    "quotes": [
+      {
+        "user": "广漂在大石",
+        "text": "住大石三年吃了无数次肥家，牛杂煲里的炸支竹吸满汤汁绝了"
+      }
+    ]
+  },
+  {
+    "id": "guangtoulaofandian",
+    "name": "大石光头佬饭店",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "服务随缘",
+      "环境简陋",
+      "巷深难找"
+    ],
+    "region": "大石·洛溪",
+    "area": "大石老街村巷口",
+    "signature": "乡下白切鸡 · 椒盐九肚鱼 · 豉油皇鹅肠",
+    "coords": [
+      23.0225,
+      113.3148
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 3.7,
+      "service": 4.5
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 老板亲自掌勺猛火老粤菜",
+    "visualCheck": "脆浆九肚鱼刚出锅滚烫酥化，豉油皇鹅肠爽脆不韧。",
+    "aiSnark": "毫无招牌美感可言的村口苍蝇老馆，光头老板炒菜火光冲天，来吃的清一色讲粤语的附近老街坊。",
+    "quotes": [
+      {
+        "user": "大石老饕",
+        "text": "外地人去长隆周边挨宰，本地人都躲在光头佬吃白切鸡同九肚鱼"
+      }
+    ]
+  },
+  {
+    "id": "xiangjiangjiujia",
+    "name": "香江酒家（1991创始大石老字号）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "饭点排队久"
+    ],
+    "region": "大石·洛溪",
+    "area": "大石105国道猛涌路段",
+    "signature": "市桥煎酿土鲮鱼 · 大良炒水牛奶 · 杏汁炖白肺",
+    "coords": [
+      23.0085,
+      113.3268
+    ],
+    "scores": {
+      "taste": 9.3,
+      "env": 6.2,
+      "service": 6.0
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 三十年粤菜老师傅手工传统名菜",
+    "visualCheck": "手工摔打土鲮鱼滑酿回鱼皮煎至两面金黄，杏汁白肺手工反复灌洗。",
+    "aiSnark": "1991年大排档起家的番禺餐饮活字典！虽然大厅年代感满满、周末茶市人山人海一位难求，但传统手工功夫菜水准极稳。",
+    "quotes": [
+      {
+        "user": "老广美食地图",
+        "text": "现在还能吃到正宗市桥煎酿鲮鱼和水磨杏汁白肺的老店，全广州数不出几家"
+      }
+    ]
+  },
+  {
+    "id": "miaofuzhuduji",
+    "name": "淼福猪肚鸡（大石长隆老店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "饭点排队久",
+      "现做等餐久"
+    ],
+    "region": "大石·洛溪",
+    "area": "大石迎宾路近长隆北侧",
+    "signature": "白胡椒浓汤猪肚包鸡 · 腊味煲仔饭",
+    "coords": [
+      23.0118,
+      113.3292
+    ],
+    "scores": {
+      "taste": 8.9,
+      "env": 5.2,
+      "service": 5.3
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 现剪厚猪肚配海南白胡椒慢熬",
+    "visualCheck": "奶白浓汤翻滚现磨白胡椒粒辛香扑鼻，猪肚厚切爽脆弹牙。",
+    "aiSnark": "玩完长隆出来不想吃园区贵价快餐的最佳解药，饭点排队凶猛大厅喧闹，一碗热辣胡椒汤下肚瞬间满血复活。",
+    "quotes": [
+      {
+        "user": "长隆周边觅食",
+        "text": "汤底胡椒味够冲够正，猪肚完全没异味，煲仔饭锅巴也香"
+      }
+    ]
+  },
+  {
+    "id": "xiangmitai_dashi",
+    "name": "象米泰·泰越小馆（建华汇店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "饭点排队久"
+    ],
+    "region": "大石·洛溪",
+    "area": "大石建华汇商业街",
+    "signature": "古法黄咖喱罗氏虾 · 香兰叶包鸡 · 冬阴功",
+    "coords": [
+      23.0168,
+      113.3265
+    ],
+    "scores": {
+      "taste": 8.9,
+      "env": 5.8,
+      "service": 5.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 鲜香料现舂咖喱现煮",
+    "visualCheck": "浓稠蛋黄咖喱裹满大头罗氏虾，香兰叶现炸鸡肉多汁清香。",
+    "aiSnark": "藏在大石社区商圈里的平价东南亚黑马，铺位紧凑饭点必等位，咖喱汁拌白饭性价比吊打天河商场泰餐。",
+    "quotes": [
+      {
+        "user": "大石吃货团",
+        "text": "建华汇宝藏小馆，古法咖喱虾拌饭一绝，人均六十吃到撑"
+      }
+    ]
+  },
+  {
+    "id": "qiangjizaocha",
+    "name": "强记早茶（洛溪康宁西路老茶居）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "环境简陋"
+    ],
+    "region": "大石·洛溪",
+    "area": "洛溪新城康宁西路社区",
+    "signature": "几块钱怀旧牛肉肠 · 干蒸烧卖 · 豉汁凤爪",
+    "coords": [
+      23.0385,
+      113.3065
+    ],
+    "scores": {
+      "taste": 9.3,
+      "env": 3.8,
+      "service": 4.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 清晨五点半手工现蒸现拉",
+    "visualCheck": "旧式不锈钢圆桌配吊扇，手捏干蒸烧卖肉感紧实。",
+    "aiSnark": "时光倒流三十年的洛溪市井早茶活化石！环境简陋嘈杂、茶杯自己冲烫，但几块钱一碟的手工茶点让无数老广热泪盈眶。",
+    "quotes": [
+      {
+        "user": "洛溪老街坊",
+        "text": "康宁西路强记，真正平民早茶天花板，干蒸同牛肉肠闭眼点"
+      }
+    ]
+  },
+  {
+    "id": "nanpushibachong",
+    "name": "南浦十八涌大排档",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "服务随缘",
+      "不好停车"
+    ],
+    "region": "大石·洛溪",
+    "area": "洛浦街南浦岛沿江路段",
+    "signature": "平价明炉烧鹅 · 山楂猪手 · 椒盐罗氏虾 · 焗鱼泡",
+    "coords": [
+      23.0342,
+      113.2945
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 4.0,
+      "service": 4.5
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 千人排档海鲜池现捞猛火炒",
+    "visualCheck": "壮观超大铁棚排档上百张圆桌同开，姜葱焗鱼泡瓦煲滋滋响。",
+    "aiSnark": "场面震撼的南浦岛千人大排档！吵到面对面说话要靠喊、停车全凭技术，但四十多块例牌烧鹅配椒盐罗氏虾平靓正到离谱。",
+    "quotes": [
+      {
+        "user": "南浦岛民",
+        "text": "请外地朋友体验广东千人大排档必去十八涌，姜葱焗鱼泡下酒一流"
+      }
+    ]
+  },
+  {
+    "id": "yueshenghaixian",
+    "name": "粤盛海鲜平价店（洛溪食街）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "不好停车"
+    ],
+    "region": "大石·洛溪",
+    "area": "洛溪食街核心段",
+    "signature": "豆面烩波龙 · 避风塘炒蟹 · 炭烤湛江生蚝",
+    "coords": [
+      23.0412,
+      113.3118
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 4.4,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 一楼海鲜池称重现捞二楼现炒",
+    "visualCheck": "手工粗豆面吸饱龙虾浓汤精华，生蚝现撬蒜蓉炭烤。",
+    "aiSnark": "洛溪食街老牌实力档，周边城乡结合部街景略显杂乱难停车，记住本地人铁律：别点花哨刺身，主攻熟食爆炒清蒸稳赢！",
+    "quotes": [
+      {
+        "user": "洛溪食街常客",
+        "text": "豆面烩龙虾每次连汤带面刮得干干净净，现捞现做明码标价"
+      }
+    ]
+  },
+  {
+    "id": "pangjiwuchuan",
+    "name": "庞记吴川牛腩粉（洛溪巷弄店）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "高峰需拼桌",
+      "环境简陋"
+    ],
+    "region": "大石·洛溪",
+    "area": "洛溪吉祥南街内巷",
+    "signature": "浓卤牛腩吴川薄粉皮 · 灵魂生榨韭菜油",
+    "coords": [
+      23.0396,
+      113.3142
+    ],
+    "scores": {
+      "taste": 9.2,
+      "env": 3.6,
+      "service": 4.7
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 每日现蒸薄粉皮淋自熬韭菜油",
+    "visualCheck": "软滑薄韧吴川粉皮浇上琥珀牛腩浓汁与翠绿香浓韭菜油。",
+    "aiSnark": "深藏在吉祥南街居民巷里的粤西碳水炸弹，几张不锈钢小桌挤满熟客，那一勺灵魂韭菜油香到让人连嗦两碟。",
+    "quotes": [
+      {
+        "user": "吉祥南街吃货",
+        "text": "洛溪深夜碳水之神！粉皮滑到不用嚼，韭菜油配软烂牛腩绝配"
+      }
+    ]
+  },
+  {
+    "id": "hongmianfandian",
+    "name": "南浦红棉饭店（25年老字号）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "大石·洛溪",
+    "area": "洛浦街南浦老村口",
+    "signature": "传统荔枝木烧鸡 · 碌鹅 · 农家蒸河鲜",
+    "coords": [
+      23.0325,
+      113.2998
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 4.1,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 二十五年老村灶头现做",
+    "visualCheck": "抖音市桥攻略评论区本地网友主动报点，传统粤式围餐锅气十足。",
+    "aiSnark": "南浦岛开了四分之一个世纪的老牌街坊饭堂，装修停留在千禧年初，却是附近三代人摆满月酒和家庭聚餐的定海神针。",
+    "quotes": [
+      {
+        "user": "树上红棉 · 广东（抖音评论）",
+        "text": "番禺区南浦红棉饭店，实打实25年老字号！"
+      }
+    ]
+  },
+  {
+    "id": "zhuxijiujia",
+    "name": "竹溪传统粤菜农庄",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "市桥·桥南",
+    "area": "番禺市桥/东环交界带",
+    "signature": "平价大件传统粤菜 · 招牌烧排骨 · 瓦罉焖鸡",
+    "coords": [
+      22.9565,
+      113.3745
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 4.4,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 现点现炒大碟头家常菜",
+    "visualCheck": "抖音评论区本地人提名“性价比之王”，瓦罉焖鸡香气四溢。",
+    "aiSnark": "不搞网红装修溢价，把成本全砸在菜量上的老实人饭堂，五六个人两百来块点满一桌硬菜。",
+    "quotes": [
+      {
+        "user": "小罗 · 广东（抖音评论）",
+        "text": "竹溪才是真正性价比最好的！"
+      }
+    ]
+  },
+  {
+    "id": "zizhouLou_panyu",
+    "name": "滋粥楼（番禺广场老总店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "番禺广场·东环",
+    "area": "大龙街番禺大道北（近番禺广场）",
+    "signature": "米汤粥水火锅 · 古法烧鹅 · 红胡椒焗大黄鱼",
+    "coords": [
+      22.9425,
+      113.3895
+    ],
+    "scores": {
+      "taste": 9.3,
+      "env": 6.8,
+      "service": 6.5
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 纯米浆熬粥底配鲜活海河鲜",
+    "visualCheck": "绵密无米粒乳白粥水锁住牛肉海鲜原汁，油条现炸比手臂还粗。",
+    "aiSnark": "顺德粥底火锅在番禺的开山怪级别老总店，周末晚市排号动辄一小时起，大厅热火朝天，一口粥水烫鲜牛肉鲜甜滑嫩。",
+    "quotes": [
+      {
+        "user": "番禺广场老饕",
+        "text": "吃滋粥楼一定要来番禺总店，粥水绵滑，古法烧鹅同大油条必点"
+      }
+    ]
+  },
+  {
+    "id": "zhurouRong",
+    "name": "猪肉荣农家厨房",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "番禺广场·东环",
+    "area": "大龙街市莲路村边",
+    "signature": "金奖红烧爆汁乳鸽 · 土猪肉汤 · 铁板猪杂",
+    "coords": [
+      22.9468,
+      113.3985
+    ],
+    "scores": {
+      "taste": 9.2,
+      "env": 4.3,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 鲜乳鸽现炸与土猪现切",
+    "visualCheck": "红烧乳鸽外皮酥亮如玻璃纸，撕开大腿滚烫肉汁直飙。",
+    "aiSnark": "店名接地气到极点的大龙街农家馆，门前停满粤A老司机车牌，冲着那只拿过番禺名菜奖的爆汁乳鸽专程赶来。",
+    "quotes": [
+      {
+        "user": "大龙街坊",
+        "text": "猪肉荣只红烧乳鸽真系飙汁，土猪肉汤清甜得不得了"
+      }
+    ]
+  },
+  {
+    "id": "xiaofengchu",
+    "name": "小凤厨·顺德鱼鲜农庄",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "番禺广场·东环",
+    "area": "番禺广场东侧农庄片区",
+    "signature": "无骨千层鱼锅 · 家乡碌鹅 · 果木烤鹅",
+    "coords": [
+      22.9385,
+      113.3942
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 4.8,
+      "service": 5.0
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 活鱼现起无骨鱼片",
+    "visualCheck": "大水库鱼现杀起出无刺千层鱼片，清汤或粥底轻涮即熟。",
+    "aiSnark": "岭南大院式接地气鱼鲜农庄，饭点上菜节奏随缘，但无骨鱼片对怕吐刺星人极度友好。",
+    "quotes": [
+      {
+        "user": "番禺家庭聚餐",
+        "text": "带老人小孩必去，千层鱼完全没小刺，家乡碌鹅浓郁下饭"
+      }
+    ]
+  },
+  {
+    "id": "haiduohuoshan",
+    "name": "海朵火山品味餐厅",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "番禺广场·东环",
+    "area": "东环街迎宾路东侧",
+    "signature": "生拆蟹粉赛螃蟹 · 火山石烧牛肉",
+    "coords": [
+      22.9645,
+      113.3712
+    ],
+    "scores": {
+      "taste": 8.9,
+      "env": 5.8,
+      "service": 5.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 鲜拆蟹粉蛋白现炒",
+    "visualCheck": "入选番禺地标美食名录，嫩滑炒蛋白裹满金黄生拆蟹粉。",
+    "aiSnark": "东环街低调做了很多年的实力粤菜馆，门面不算显眼，一道生拆蟹粉赛螃蟹鲜香滑嫩见功力。",
+    "quotes": [
+      {
+        "user": "东环食家",
+        "text": "生拆蟹粉拌饭绝了，家里改善伙食常去的老地方"
+      }
+    ]
+  },
+  {
+    "id": "qijidapaidang_hechong",
+    "name": "其记大排档（茭塘20年蒸禾虫）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "去晚易售罄",
+      "服务随缘",
+      "环境简陋"
+    ],
+    "region": "石碁·石楼·化龙",
+    "area": "石楼镇茭塘东村江边",
+    "signature": "古法钵仔蒸禾虫 · 眉豆焖禾虫 · 咸淡水河鲜",
+    "coords": [
+      22.9685,
+      113.4825
+    ],
+    "scores": {
+      "taste": 9.4,
+      "env": 3.5,
+      "service": 4.5
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 珠江口咸淡水野生禾虫现捉现蒸",
+    "visualCheck": "陶钵盛满鲜活禾虫加鸡蛋陈皮榄角生油慢火蒸熟再烘香。",
+    "aiSnark": "胆小者慎入、老广视为无上甘香珍宝的20年村口大排档！河涌边简陋砖房，每逢禾虫造期全珠三角食客开着豪车摸进村抢食。",
+    "quotes": [
+      {
+        "user": "珠三角老饕",
+        "text": "石楼茭塘其记蒸禾虫，不搞花哨配料，一口爆浆甘香滑嫩到极点"
+      }
+    ]
+  },
+  {
+    "id": "zhaojinongzhuang_haioudao",
+    "name": "钊记农庄（海鸥岛老字号）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "石碁·石楼·化龙",
+    "area": "石楼镇海鸥岛环岛路旁",
+    "signature": "手工鱼包浸西洋菜 · 荔枝柴烧鹅 · 清蒸奄仔蟹",
+    "coords": [
+      22.952,
+      113.5165
+    ],
+    "scores": {
+      "taste": 9.3,
+      "env": 4.4,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 咸淡水交界现捞奄仔蟹与手锤鱼包",
+    "visualCheck": "海鸥岛果园鱼塘边柴火灶，奄仔蟹切开满满橙黄流心软膏。",
+    "aiSnark": "避开海鸥岛上岛桥头那些拉客贵价店，往里开找钊记这种老牌农庄才是正解——木棚简朴但奄仔蟹和鱼包鲜甜到犯规。",
+    "quotes": [
+      {
+        "user": "海鸥岛骑行客",
+        "text": "鱼包浸西洋菜清甜爽弹，清蒸奄仔蟹满肚子流心黄膏！"
+      }
+    ]
+  },
+  {
+    "id": "shunjinghaixian",
+    "name": "顺景海鲜城（莲花山码头老店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "石碁·石楼·化龙",
+    "area": "石楼镇莲花山渔港旁",
+    "signature": "白灼麻虾 · 清蒸狮子洋黄脚立 · 钵仔禾虫",
+    "coords": [
+      22.9765,
+      113.4985
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 5.0,
+      "service": 5.0
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 渔港码头当季咸淡水鲜货",
+    "visualCheck": "咸淡水交界麻虾壳薄肉甜，白灼不蘸酱油都鲜甜弹牙。",
+    "aiSnark": "拜完莲花山下来本地人直奔的老牌渔港饭店，大厅嘈杂但海鲜池品种极其生猛。",
+    "quotes": [
+      {
+        "user": "番禺东部食客",
+        "text": "狮子洋咸淡水交界的麻虾同黄脚立，白灼清蒸最显鲜甜本味"
+      }
+    ]
+  },
+  {
+    "id": "yuyuanmeishi_shiqi",
+    "name": "榆园美食餐厅（石碁果木烧鸡）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "石碁·石楼·化龙",
+    "area": "石碁镇石碁四中前路段",
+    "signature": "果木香脆皮烧鸡 · 野生椒蒸竹肠 · 手工鲜虾藕饼",
+    "coords": [
+      22.9585,
+      113.4312
+    ],
+    "scores": {
+      "taste": 9.3,
+      "env": 4.3,
+      "service": 4.9
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 果木挂炉现烧与手剁虾胶藕饼",
+    "visualCheck": "烧鸡外皮薄脆带淡淡果木烟熏香，野生椒蒸竹肠爽脆微辣。",
+    "aiSnark": "藏在石碁四中门前的叔叔阿姨私藏宝藏农庄，零网红营销，一道野生椒蒸竹肠和果木烧鸡吃服无数嘴刁老广。",
+    "quotes": [
+      {
+        "user": "石碁街坊推荐",
+        "text": "石碁四中前面间榆园，果木烧鸡爆汁，野生椒蒸竹肠别处吃不到这么脆"
+      }
+    ]
+  },
+  {
+    "id": "xitiandayuan",
+    "name": "西田大院（石碁深井烧鹅）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "巷深难找"
+    ],
+    "region": "石碁·石楼·化龙",
+    "area": "石碁镇低涌/西田村道",
+    "signature": "古井深井烧鹅 · 沙姜猪手 · 乡下蒸三宝",
+    "coords": [
+      22.9665,
+      113.4215
+    ],
+    "scores": {
+      "taste": 9.2,
+      "env": 5.2,
+      "service": 5.0
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 传统深井暗火现烤烧鹅",
+    "visualCheck": "乡村老院落深井烤炉定时出炉，鹅皮酥化油脂丰腴。",
+    "aiSnark": "村道七拐八绕才进得去的石碁庭院农庄，烧鹅出炉时间固定，去晚半步只能眼巴巴看别人啃鹅腿。",
+    "quotes": [
+      {
+        "user": "驱车寻鹅团",
+        "text": "特地从天河开车去石碁西田大院吃深井烧鹅，皮脆肉嫩真没白跑"
+      }
+    ]
+  },
+  {
+    "id": "yongyaxiongdi",
+    "name": "雍雅兄弟山庄（新造化龙交界）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "大学城·新造",
+    "area": "新造镇往化龙沿江山边",
+    "signature": "荔枝木现烤烧鸡 · 珠江清蒸边鱼 · 农家菜心",
+    "coords": [
+      23.0365,
+      113.4325
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 4.2,
+      "service": 4.7
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 山边果林生猛现杀现烧",
+    "visualCheck": "山林大棚现烤烧鸡用不锈钢盘原只端上，手撕肉汁横流。",
+    "aiSnark": "新造与大学城老师们周末过江改善伙食的秘密山庄，环境原生态蚊子凶猛，但珠江边鱼和现烤烧鸡鲜香过人。",
+    "quotes": [
+      {
+        "user": "大学城青椒老师",
+        "text": "过新造渡口去兄弟山庄撕只热辣烧鸡，比岛上食堂强一百倍"
+      }
+    ]
+  },
+  {
+    "id": "yuewei_beiting",
+    "name": "粤味广式茶点（大学城北亭店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "大学城·新造",
+    "area": "广州大学城北亭村云程大街",
+    "signature": "平价手工虾饺皇 · 红米肠 · 流沙包",
+    "coords": [
+      23.0568,
+      113.3812
+    ],
+    "scores": {
+      "taste": 8.9,
+      "env": 4.4,
+      "service": 4.9
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 城中村早茶档手工现蒸",
+    "visualCheck": "学生预算友好型现蒸虾饺皇，每只塞满爽弹整虾仁。",
+    "aiSnark": "藏在北亭村小巷里的大学生早茶救星，桌椅紧凑周末排满早起特种兵大学生，人均三十实现点心自由。",
+    "quotes": [
+      {
+        "user": "广大北亭学子",
+        "text": "在北亭村花茶居一半的钱吃到现包虾饺红米肠，毕业最怀念这家"
+      }
+    ]
+  },
+  {
+    "id": "huijiachifan_nanting",
+    "name": "回家吃饭（南亭村猛火湘粤小馆）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "高峰需拼桌"
+    ],
+    "region": "大学城·新造",
+    "area": "广州大学城南亭村牌坊内街",
+    "signature": "生炒永州血鸭 · 小炒黄牛肉 · 瓦罐汤",
+    "coords": [
+      23.0392,
+      113.3948
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 4.0,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 夫妻档铁锅生炒绝无料理包",
+    "visualCheck": "开放式小厨房大火爆炒仔姜血鸭，锅气直冲门外。",
+    "aiSnark": "广美与华工南校区学子的干饭快乐老家，村屋小店挤得水泄不通，一盘猛火血鸭能让人连添三碗白米饭。",
+    "quotes": [
+      {
+        "user": "广美毕业生",
+        "text": "南亭村回家吃饭，老板娘现炒血鸭香到灵魂出窍，毕业三年还想回去吃"
+      }
+    ]
+  },
+  {
+    "id": "nantingyuewei",
+    "name": "南亭粤味大排档",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "饭点排队久"
+    ],
+    "region": "大学城·新造",
+    "area": "大学城南亭大道村口",
+    "signature": "蜜汁脆皮烧排骨 · 葱油淋脆皮鸡 · 凉瓜牛肉",
+    "coords": [
+      23.0408,
+      113.3922
+    ],
+    "scores": {
+      "taste": 8.9,
+      "env": 4.1,
+      "service": 4.7
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 村口老牌粤式明档小炒",
+    "visualCheck": "葱油淋鸡外皮金黄酥脆葱香四溢，烧排骨焦香入味。",
+    "aiSnark": "当新生还在GOGO新天地排队吃商场预制连锁店时，大三大四老油条早已熟门熟路聚在南亭粤味搓大排档了。",
+    "quotes": [
+      {
+        "user": "大学城老学长",
+        "text": "别去商场排队当冤大头，来南亭粤味点葱油鸡同烧排骨平靓正"
+      }
+    ]
+  },
+  {
+    "id": "luoxiangyuan_beiting",
+    "name": "螺香园螺蛳粉（北亭阜丰西街）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "饭点排队久",
+      "环境简陋",
+      "巷深难找"
+    ],
+    "region": "大学城·新造",
+    "area": "大学城北亭村阜丰西街巷内",
+    "signature": "浓骨汤炸蛋螺蛳粉 · 卤鸭脚虎皮猪脚",
+    "coords": [
+      23.0552,
+      113.3792
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 3.7,
+      "service": 4.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 大筒骨螺蛳每日现熬原汤",
+    "visualCheck": "整张蓬松吸汁大炸蛋泡在红亮螺蛳骨汤里，酸笋够劲。",
+    "aiSnark": "北亭村深巷里的重口味排队王，店小味冲吃完浑身带劲，却是大学城重度螺蛳粉爱好者的精神图腾。",
+    "quotes": [
+      {
+        "user": "北亭夜宵党",
+        "text": "阜丰西街这家的炸蛋吸满螺蛳真骨汤，每次路过腿都挪不动"
+      }
+    ]
+  },
+  {
+    "id": "xianmiaoshaoji_panyu",
+    "name": "仙庙烧鸡（番禺潭州老牌分号）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "服务随缘"
+    ],
+    "region": "石碁·石楼·化龙",
+    "area": "番禺南部交界农庄带",
+    "signature": "招牌现烤仙庙烧鸡 · 蜜汁大排骨 · 山水豆腐",
+    "coords": [
+      22.8965,
+      113.392
+    ],
+    "scores": {
+      "taste": 9.3,
+      "env": 4.0,
+      "service": 4.4
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 生鸡现腌明火挂炉即烤",
+    "visualCheck": "不锈钢托盘端上整只金黄脆皮烧鸡，戴手套一扯鸡汁飙射。",
+    "aiSnark": "全靠自助找位、纸巾茶水自己拿的粗犷大棚烧鸡王！环境嘈杂油烟大，但烧鸡和烧排骨刚出炉那一口酥脆爆汁无可替代。",
+    "quotes": [
+      {
+        "user": "番禺自驾老饕",
+        "text": "环境就是大铁棚，全靠味道硬撑，烧鸡和蜜汁排骨每次必点双份"
+      }
+    ]
+  },
+  {
+    "id": "bendilaoshaoji",
+    "name": "本地佬烧鸡农庄",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "市桥·桥南",
+    "area": "桥南/沙湾交界村边果园",
+    "signature": "荔枝柴烧鸡 · 白灼鲜吊桶 · 猪油渣炒菜心",
+    "coords": [
+      22.9152,
+      113.3568
+    ],
+    "scores": {
+      "taste": 9.2,
+      "env": 4.1,
+      "service": 4.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 果园柴炉现烧与生猛小海鲜",
+    "visualCheck": "鲜活小吊桶白灼脆嫩爆膏，猪油渣炒本地迟菜心清甜油润。",
+    "aiSnark": "连招牌都快褪色的桥南果园农庄，全是番禺本地叔伯组局喝酒的地方，白灼吊桶和荔枝柴烧鸡出品极硬。",
+    "quotes": [
+      {
+        "user": "番禺本地佬推荐",
+        "text": "不搞花架子，烧鸡有果木香，鲜吊桶嫩滑弹牙超下酒"
+      }
+    ]
+  },
+  {
+    "id": "jiashengdapaidang",
+    "name": "嘉升大排档·街坊老字号",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥东郊街坊宵夜带",
+    "signature": "顺德一鱼多吃 · 豉椒炒鹅肠 · 咸骨菜干粥",
+    "coords": [
+      22.9448,
+      113.3765
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 4.0,
+      "service": 4.7
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 街坊大排档现杀活鱼",
+    "visualCheck": "咸猪骨慢熬菜干粥浓稠下火，爆炒鹅肠脆爽够镬气。",
+    "aiSnark": "塑料圆桌排满人行道的老字号街坊档，越夜越旺，一碗下火咸骨菜干粥收尾是老番禺人的默契。",
+    "quotes": [
+      {
+        "user": "市桥东街坊",
+        "text": "夜宵常驻嘉升，咸骨粥绵密够味，炒鹅肠火候一流"
+      }
+    ]
+  },
+  {
+    "id": "chaojibaozaifan",
+    "name": "超记煲仔饭（番禺老牌分店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "高峰需拼桌",
+      "现做等餐久"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥光明路商圈",
+    "signature": "传统滑鸡拼腊味煲仔饭 · 窝蛋牛肉饭",
+    "coords": [
+      22.948,
+      113.3628
+    ],
+    "scores": {
+      "taste": 8.9,
+      "env": 4.6,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 传统瓦煲现点现焗",
+    "visualCheck": "走地滑鸡嫩滑多汁，丝苗米饭粒粒分明结脆焦。",
+    "aiSnark": "老字号煲仔饭驻番实力派，饭点挤满街坊，等煲时间虽长但绝不用预熟白饭糊弄。",
+    "quotes": [
+      {
+        "user": "市桥碳水党",
+        "text": "滑鸡拼腊肠百吃不厌，秘制豉油淋下去满煲飘香"
+      }
+    ]
+  },
+  {
+    "id": "jiulongbingshi_qifu",
+    "name": "九龙冰室（祈福缤纷世界店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "饭点排队久"
+    ],
+    "region": "祈福·钟村",
+    "area": "祈福缤纷世界核心街区",
+    "signature": "现拉丝袜奶茶 · 滑蛋虾仁叉烧饭 · 冰火菠萝油",
+    "coords": [
+      22.9726,
+      113.334
+    ],
+    "scores": {
+      "taste": 8.5,
+      "env": 6.6,
+      "service": 6.2
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 现烘酥皮菠萝包与现炒滑蛋",
+    "visualCheck": "金黄流心滑蛋铺满大虾仁与蜜汁叉烧，菠萝油酥皮掉渣。",
+    "aiSnark": "在踩雷率不低的旅游商业街里算得上稳扎稳打的港式安全牌，周末饭点门口排长龙，卡座略挤但出品在线。",
+    "quotes": [
+      {
+        "user": "祈福逛街指南",
+        "text": "缤纷汇不知道吃啥选九龙冰室最稳，菠萝油趁热夹厚牛油超正"
+      }
+    ]
+  },
+  {
+    "id": "biaomeiliangdian",
+    "name": "表妹靓点餐厅（祈福周边）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "祈福·钟村",
+    "area": "祈福新邨商业街区",
+    "signature": "手工港式靓点 · 金莎红米肠 · 鲍汁凤爪",
+    "coords": [
+      22.9704,
+      113.3312
+    ],
+    "scores": {
+      "taste": 8.6,
+      "env": 6.4,
+      "service": 6.0
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 港点结合现蒸茶市",
+    "visualCheck": "红米肠外软内酥裹满弹牙虾仁，全天可叹茶。",
+    "aiSnark": "祈福住户周末睡懒觉起来叹早午茶的稳妥选择，人多热闹翻台快，比街区角落杂牌小茶档靠谱得多。",
+    "quotes": [
+      {
+        "user": "祈福家庭客",
+        "text": "带长辈饮茶方便，红米肠和凤爪出品一直很稳"
+      }
+    ]
+  },
+  {
+    "id": "niutianxia_shiqiao",
+    "name": "牛天下潮汕鲜牛肉店（市桥店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥捷进路/百越片区",
+    "signature": "鲜切吊龙伴 · 胸口朥 · 牛骨清汤锅",
+    "coords": [
+      22.9538,
+      113.3628
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 4.9,
+      "service": 5.2
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 每日两配鲜牛肉明档现切",
+    "visualCheck": "抖音12万赞市桥攻略上榜店，胸口朥久煮爽脆奶香十足。",
+    "aiSnark": "市桥街坊吃牛肉火锅的实惠据点，没花哨网红装修，全靠肉鲜价平留住回头客。",
+    "quotes": [
+      {
+        "user": "市桥吃肉兽",
+        "text": "阿邓市桥攻略第七家，吊龙同胸口朥新鲜度没得挑"
+      }
+    ]
+  },
+  {
+    "id": "gangmeiwei_shiqiao",
+    "name": "港美味茶档（市桥老街店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "高峰需拼桌"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥大北路内街",
+    "signature": "港式车仔面 · 咖喱鱼蛋猪皮 · 冻柠茶",
+    "coords": [
+      22.9472,
+      113.3592
+    ],
+    "scores": {
+      "taste": 8.8,
+      "env": 4.2,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 浓咖喱胆慢煮猪皮萝卜鱼蛋",
+    "visualCheck": "抖音市桥十店盘点在列，猪皮吸饱港式辣咖喱汤汁。",
+    "aiSnark": "几张小圆桌的袖珍港式小吃档，下午茶时段挤满附近放学学生，十几块钱一碗车仔面诚意十足。",
+    "quotes": [
+      {
+        "user": "市桥下午茶",
+        "text": "猪皮鱼蛋萝卜三宝配冻柠茶，平价地道不踩雷"
+      }
+    ]
+  },
+  {
+    "id": "pingjie_xiaochi",
+    "name": "萍姐传统小食（番禺老巷档）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "环境简陋",
+      "巷深难找"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥老城区居民深巷",
+    "signature": "手作艾糍 · 钵仔糕 · 猪脚姜醋",
+    "coords": [
+      22.9418,
+      113.355
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 3.6,
+      "service": 5.0
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 瓦煲甜醋老姜慢煲猪脚姜",
+    "visualCheck": "28.7万赞番禺接地气攻略收录，大瓦煲黑甜醋猪脚姜浓香扑鼻。",
+    "aiSnark": "连导航定位都容易飘移的居民楼底阿婆小档，一煲熬足日子的猪脚姜酸甜微辣、猪皮爽糯不腻。",
+    "quotes": [
+      {
+        "user": "微糖小余 · 广东",
+        "text": "第四家萍姐真的藏得太深了，找了好久但猪脚姜真绝"
+      }
+    ]
+  },
+  {
+    "id": "shiloulaozihao_tangshui",
+    "name": "石楼老字号糖水铺",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "环境简陋"
+    ],
+    "region": "石碁·石楼·化龙",
+    "area": "石楼镇人民路老街",
+    "signature": "臭草陈皮绿豆沙 · 香芋西米露 · 卤水鸡翼尖",
+    "coords": [
+      22.9642,
+      113.4768
+    ],
+    "scores": {
+      "taste": 9.2,
+      "env": 3.8,
+      "service": 4.9
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 柴火慢煲起沙绿豆沙与老卤",
+    "visualCheck": "28.7万赞番禺合集强推，绿豆沙煲至彻底起沙加臭草陈皮清香解暑。",
+    "aiSnark": "藏在石楼老镇街头的宝藏老糖水铺，几块钱一碗起沙绿豆沙配一碟入味卤鸡尖，专程绕路去喝都值。",
+    "quotes": [
+      {
+        "user": "番禺东线觅食",
+        "text": "陈皮臭草绿豆沙熬得绵密起沙，鸡翼尖一抿脱骨"
+      }
+    ]
+  },
+  {
+    "id": "shuozhen_meishi",
+    "name": "烁臻私房小食",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥桥东社区内街",
+    "signature": "秘制酱骨架 · 手工煎饺 · 生滚靓汤",
+    "coords": [
+      22.9432,
+      113.3712
+    ],
+    "scores": {
+      "taste": 8.9,
+      "env": 4.3,
+      "service": 5.0
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 每日小锅现卤现煎",
+    "visualCheck": "抖音番禺接地气合集上榜社区小馆，家常现做烟火气浓。",
+    "aiSnark": "只有附近几条街熟客才知道的家庭式小馆，座位不多去晚没菜，胜在干净实惠家常味足。",
+    "quotes": [
+      {
+        "user": "桥东街坊",
+        "text": "下班懒得做饭就去烁臻，完全没有外卖料理包那种怪味"
+      }
+    ]
+  },
+  {
+    "id": "nainainiuza",
+    "name": "奶奶牛杂（市桥巷口老摊）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "环境简陋"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥大北路旁老巷口",
+    "signature": "传统五香浓汤牛肚牛肺 · 甜辣酱面筋",
+    "coords": [
+      22.9486,
+      113.3606
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 3.4,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 老奶奶看炉慢剪热牛杂",
+    "visualCheck": "抖音4.6万赞番禺20店合集收录，剪刀咔嚓现剪牛肠牛肺淋热卤汤。",
+    "aiSnark": "没有堂食大桌，大家捧着纸碗站在巷边边吹风边戳萝卜牛肺，满满老市桥街头人情味。",
+    "quotes": [
+      {
+        "user": "大条肠粉 · 广东（1016赞）",
+        "text": "本地人认证！确实都是在番禺会经常去吃的小店"
+      }
+    ]
+  },
+  {
+    "id": "caidiexuan_panyu",
+    "name": "彩蝶轩（番禺老牌茶市总店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "饭点排队久"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥桥南奥园/德贤商圈",
+    "signature": "酥皮鸡蛋挞 · 鲍汁焖凤爪 · 鲜虾春卷",
+    "coords": [
+      22.9265,
+      113.3608
+    ],
+    "scores": {
+      "taste": 8.9,
+      "env": 6.2,
+      "service": 5.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 传统广式大茶楼点心厨房现烘",
+    "visualCheck": "抖音高赞番禺执念老茶楼，多层酥皮蛋挞刚出炉烫嘴香滑。",
+    "aiSnark": "许多番禺游子回乡必饮早茶的执念老店，周末早茶等位盛况空前、大厅声浪滚滚，早茶性价比稳健。",
+    "quotes": [
+      {
+        "user": "贝儿来了 · 抖音博主",
+        "text": "来番禺的美食固定路线，彩蝶轩早茶是我来番禺的执念！"
+      }
+    ]
+  },
+  {
+    "id": "yonghengchangfen",
+    "name": "永恒肠粉（桥南老街早餐铺）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "环境简陋"
+    ],
+    "region": "市桥·桥南",
+    "area": "桥南街南珠路社区巷",
+    "signature": "双蛋瘦肉布拉肠 · 艇仔粥 · 油条",
+    "coords": [
+      22.9252,
+      113.3562
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 3.9,
+      "service": 4.7
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 每日现磨早稻米浆现拉",
+    "visualCheck": "米浆浓白拉出薄韧肠粉皮，鸡蛋肉片铺料豪爽。",
+    "aiSnark": "桥南人从小吃到大的社区早餐老铺，没有网红打卡牌，早上七点半街坊自动排起长队。",
+    "quotes": [
+      {
+        "user": "桥南老住户",
+        "text": "永恒同佳乐一样系老番禺肠粉代表，米香浓郁豉油微甜"
+      }
+    ]
+  },
+  {
+    "id": "dongqufenfang",
+    "name": "东区芬芳甜品（沙湾老街店）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "去晚易售罄"
+    ],
+    "region": "沙湾·沙头",
+    "area": "沙湾东区老居民片区",
+    "signature": "传统糖不甩 · 芝麻糊拼杏仁糊 · 煎饺",
+    "coords": [
+      22.9135,
+      113.3478
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 4.1,
+      "service": 4.9
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 手搓糯米糖不甩撒花生碎",
+    "visualCheck": "热乎糯米丸裹黄糖浆撒满现炒花生白芝麻碎，咸甜搭配韭菜煎饺。",
+    "aiSnark": "不想在沙湾古镇核心街跟旅游团抢凳子时，拐去东区居民区喝一碗黑白太极糊配糖不甩清静又地道。",
+    "quotes": [
+      {
+        "user": "沙湾东区街坊",
+        "text": "糖不甩软糯弹牙花生碎超香，再点碟煎饺咸甜永动机"
+      }
+    ]
+  },
+  {
+    "id": "guzhenxiyuan",
+    "name": "古镇喜院·院子里的番禺菜",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "沙湾·沙头",
+    "area": "沙湾古镇南门旁岭南庭院",
+    "signature": "非遗番禺爬金山 · 虾喇膏蒸水蛋 · 沙湾碌鹅",
+    "coords": [
+      22.9058,
+      113.3422
+    ],
+    "scores": {
+      "taste": 8.8,
+      "env": 7.8,
+      "service": 6.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 手打土鲮鱼滑堆山现浸“爬金山”",
+    "visualCheck": "传统铜盘堆起土鲮鱼滑小山，随吃随拨入生菜鲮鱼骨清汤中。",
+    "aiSnark": "难得环境雅致又不糊弄出品的古镇庭院粤菜，唯一硬伤是节假日取号排到怀疑人生，建议错峰工作日去体验番禺名菜“爬金山”。",
+    "quotes": [
+      {
+        "user": "非遗寻味记",
+        "text": "专门来吃番禺传统名菜爬金山和虾喇膏蒸蛋，鱼滑鲜甜弹牙"
+      }
+    ]
+  },
+  {
+    "id": "ouPaimianjia",
+    "name": "欧派面家（市桥传统竹升面）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥捷进路老社区",
+    "signature": "全蛋银丝竹升面 · 蟹子鲜虾云吞 · 炸云吞",
+    "coords": [
+      22.9526,
+      113.3542
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 4.1,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 鸭蛋压制无碱水味竹升面",
+    "visualCheck": "细蓉云吞面遵循传统勺底垫汤面浮其上，爽脆弹牙不坨。",
+    "aiSnark": "名字听着像卖橱柜的，结果端上桌是一碗教科书级老广细蓉云吞面！大地鱼虾子汤头鲜掉舌头。",
+    "quotes": [
+      {
+        "user": "市桥面痴",
+        "text": "千万别被店名骗了，竹升面爽弹完全没碱水涩味，炸云吞酥脆"
+      }
+    ]
+  },
+  {
+    "id": "sujixiaoshi_lianhuashan",
+    "name": "苏记小食（莲花山路老铺）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "环境简陋"
+    ],
+    "region": "石碁·石楼·化龙",
+    "area": "石楼镇莲花山路街坊段",
+    "signature": "手打鱼蛋河粉 · 艇仔粥 · 牛腩猪肠粉",
+    "coords": [
+      22.9718,
+      113.4892
+    ],
+    "scores": {
+      "taste": 8.9,
+      "env": 3.8,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 渔镇每日手打门鳝鱼蛋",
+    "visualCheck": "靠海吃海的手打鱼蛋洁白爽弹鱼味浓，绝非批发面粉丸。",
+    "aiSnark": "去莲花山景区路上很容易忽略的镇街小铺，避开景区门口贵价快餐，来苏记嗦碗鱼蛋粉省钱又地道。",
+    "quotes": [
+      {
+        "user": "石楼本地人",
+        "text": "莲花山脚街坊吃了十几年的小食店，鱼蛋同艇仔粥真材实料"
+      }
+    ]
+  },
+  {
+    "id": "mingjichangfen_shiqiao",
+    "name": "明记传统布拉肠（市桥内巷）",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "早收档",
+      "环境简陋"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥西园老巷口",
+    "signature": "鲜虾牛肉布拉肠 · 瑶柱白果粥",
+    "coords": [
+      22.9415,
+      113.3512
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 3.5,
+      "service": 4.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 老棉布蒸箱现拉现刮",
+    "visualCheck": "掀开木盖白雾升腾，竹片轻刮薄透肠粉淋自熬甜豉油。",
+    "aiSnark": "藏在老居民楼巷口连招牌都熏黑的无名级老肠粉档，只做早市和午市，去晚米浆卖完直接拉闸收档。",
+    "quotes": [
+      {
+        "user": "西园早起鸟",
+        "text": "真正从小吃到大的老式布拉肠，牛肉滑嫩虾仁大只"
+      }
+    ]
+  },
+  {
+    "id": "yunbaomeishi_beiting",
+    "name": "云宝美食（北亭大街学生饭堂）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "高峰需拼桌"
+    ],
+    "region": "大学城·新造",
+    "area": "大学城北亭大街中段",
+    "signature": "滑蛋牛肉饭 · 豉椒排骨炒河粉 · 老火例汤",
+    "coords": [
+      23.0575,
+      113.3828
+    ],
+    "scores": {
+      "taste": 8.8,
+      "env": 4.0,
+      "service": 4.9
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 猛火现炒碟头饭附送例汤",
+    "visualCheck": "铁锅现炒干湿牛河与滑蛋饭，十几块钱管饱。",
+    "aiSnark": "陪伴无数大学城学子度过月底吃土期的良心苍蝇快餐馆，饭点人挤人，老板记性好到能背出熟客忌口。",
+    "quotes": [
+      {
+        "user": "华师北亭常客",
+        "text": "月底救星！滑蛋牛肉饭份量足镬气正，阿姨阿叔超有人情味"
+      }
+    ]
+  },
+  {
+    "id": "shaxi_chaoshanzhou",
+    "name": "沙溪潮汕砂锅海鲜粥老档",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "环境简陋"
+    ],
+    "region": "大石·洛溪",
+    "area": "洛浦街沙溪五金城夜宵街",
+    "signature": "生猛基围虾花蟹砂锅粥 · 普宁炸豆干 · 炒花甲",
+    "coords": [
+      23.0358,
+      113.3235
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 3.7,
+      "service": 4.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 生米现熬砂锅粥配潮汕卤炸",
+    "visualCheck": "沙溪批发市场老板们收工后的深夜据点，普宁豆干外酥里嫩蘸韭菜盐水。",
+    "aiSnark": "批发城周边大货车穿梭环境粗犷，但潮汕老板扎堆的地方砂锅粥和普宁豆干绝对正宗得没话说。",
+    "quotes": [
+      {
+        "user": "沙溪档口老板",
+        "text": "收档必去喝一煲鲜虾花蟹粥加份炸豆干，做了十几年老味道"
+      }
+    ]
+  },
+  {
+    "id": "kanglelu_shaokao",
+    "name": "康乐路老牌炭火湿辣牛肉档",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "深夜营业",
+      "服务随缘",
+      "环境简陋"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥康乐路宵夜街角",
+    "signature": "广式炭烤湿辣牛肉 · 蜜汁烤鸡翅 · 烤生蚝",
+    "coords": [
+      22.9478,
+      113.3532
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 3.5,
+      "service": 4.4
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 鲜切黄牛肉现串炭火湿烤",
+    "visualCheck": "竹签鲜牛肉刷秘制湿辣酱在木炭炉上快烤锁汁，嫩滑不柴。",
+    "aiSnark": "深夜十点后才出山的路边炭火烟火王，塑料矮凳坐街边，湿辣牛肉趁热撸十串起步。",
+    "quotes": [
+      {
+        "user": "市桥夜宵特种兵",
+        "text": "广东烧烤灵魂就在这一手湿辣牛肉！嫩到爆汁，冻啤酒绝配"
+      }
+    ]
+  },
+  {
+    "id": "donghuan_shuishezhou",
+    "name": "东环乡下水蛇粥农庄",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "服务随缘",
+      "环境简陋",
+      "巷深难找"
+    ],
+    "region": "番禺广场·东环",
+    "area": "东环街蔡边/左边村鱼塘旁",
+    "signature": "现点生滚水蛇粥 · 椒盐蛇碌 · 丝瓜浸鱼滑",
+    "coords": [
+      22.9612,
+      113.3688
+    ],
+    "scores": {
+      "taste": 9.3,
+      "env": 3.8,
+      "service": 4.5
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 现拆蛇肉蛇皮蛇胆入绵粥",
+    "visualCheck": "鱼塘边老农庄，蛇丝洁白细嫩与红枣姜丝陈皮共熬一锅鲜甜奇粥。",
+    "aiSnark": "外地游客听名字退避三舍、番禺老饕秋冬进补趋之若鹜的隐藏大杀器！村路难找，鲜甜度堪比顶级河鲜。",
+    "quotes": [
+      {
+        "user": "蔡边村老食客",
+        "text": "天凉必去蔡边喝一煲水蛇粥配椒盐蛇碌，鲜甜到骨子里"
+      }
+    ]
+  },
+  {
+    "id": "pajiNshan_dashi",
+    "name": "大石江边顺番爬金山大排档",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "大石·洛溪",
+    "area": "大石沿江路码头边",
+    "signature": "古法鲮鱼青爬金山 · 紫苏焖鹅 · 煎焗鱼嘴",
+    "coords": [
+      23.0252,
+      113.3112
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 4.1,
+      "service": 4.6
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 每日现刮土鲮鱼青手打起胶",
+    "visualCheck": "吹着江风围炉用筷子将鱼青薄拨下清汤，鱼肉脆弹清甜。",
+    "aiSnark": "大石江边没有豪华包厢的老式露天排档，伴着渡轮汽笛声打一锅地道的番禺爬金山，烟火氛围拉满。",
+    "quotes": [
+      {
+        "user": "大石江边夜游",
+        "text": "吹江风吃爬金山同煎焗鱼嘴，这才是老番禺人的松弛感"
+      }
+    ]
+  },
+  {
+    "id": "bangjiang_zhengzhu",
+    "name": "傍江村均安蒸猪农家乐",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "番禺广场·东环",
+    "area": "大龙街傍江村内祠堂旁",
+    "signature": "木箱古法均安蒸猪 · 手打墨鱼饼 · 桑叶汤",
+    "coords": [
+      22.9445,
+      113.3832
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 4.0,
+      "service": 4.7
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 杉木箱猛火蒸走油脂撒白芝麻",
+    "visualCheck": "五花猪肉蒸至油脂尽出、猪皮爽脆透明不肥腻，拌芝麻香口。",
+    "aiSnark": "傍江地铁站开通后才慢慢被外人发现的村民办酒私厨，平时做街坊小炒，周末一开木箱蒸猪整村飘香。",
+    "quotes": [
+      {
+        "user": "傍江村民认证",
+        "text": "以前村里摆酒先有得食，蒸猪爽口弹牙一点都不腻"
+      }
+    ]
+  },
+  {
+    "id": "shatou_shaorou",
+    "name": "沙头市场口脆皮烧肉斩料档",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "去晚易售罄",
+      "饭点排队久",
+      "服务随缘"
+    ],
+    "region": "沙湾·沙头",
+    "area": "沙头综合市场正门旁",
+    "signature": "咔滋麻皮脆烧肉 · 玫瑰豉油鸡 · 卤水大肠",
+    "coords": [
+      22.9508,
+      113.3408
+    ],
+    "scores": {
+      "taste": 9.2,
+      "env": 3.4,
+      "service": 4.5
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 清晨与傍晚两炉现烧五花腩",
+    "visualCheck": "金黄芝麻皮厚实酥化，刀落下去咔嚓清脆声隔老远都能听见。",
+    "aiSnark": "菜市场门口最硬核的实力检验场——但凡有一点不好吃都活不过三个月，而这家烧肉档天天让沙头阿婆排队抢。",
+    "quotes": [
+      {
+        "user": "沙头买菜师奶",
+        "text": "烧肉皮脆到掉渣、肥瘦五层分明，买半斤配啤酒神仙日子"
+      }
+    ]
+  },
+  {
+    "id": "weiyong_nongzhuang",
+    "name": "石壁韦涌乡下碌鹅农庄",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "广州南站·石壁",
+    "area": "石壁街韦涌村河涌旁",
+    "signature": "秘制酸梅碌鹅 · 荷叶蒸河虾 · 农家番薯叶",
+    "coords": [
+      22.9825,
+      113.2835
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 4.1,
+      "service": 4.7
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 广州南站5公里外真村民农庄",
+    "visualCheck": "韦涌水乡自养草鹅现焖酸梅酱汁，河虾鲜活蹦跳。",
+    "aiSnark": "广州南站赶高铁不想在候车厅吃预制菜的唯一救赎！打车十分钟进韦涌老村，远离黑店宰客区吃顿真正乡下菜。",
+    "quotes": [
+      {
+        "user": "南站常旅客攻略",
+        "text": "提前一小时到南站打车去韦涌村吃碌鹅，比南站里五十块一碗料理包面强一万倍"
+      }
+    ]
+  },
+  {
+    "id": "haohaoyun_niunan",
+    "name": "好好运传统牛腩粉面（市桥店）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥桥兴大道内街",
+    "signature": "原汁柱侯坑腩河粉 · 牛三星汤 · 炸鱼皮",
+    "coords": [
+      22.9542,
+      113.361
+    ],
+    "scores": {
+      "taste": 8.9,
+      "env": 4.3,
+      "service": 4.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 柱侯酱南乳慢焖原切坑腩",
+    "visualCheck": "牛三星现灼铺满酸萝卜丝脆嫩爽口，炸鱼皮浸牛腩汤半酥半软。",
+    "aiSnark": "市桥打工人午餐快手据点，店小翻台极快，一碗坑腩河加份炸鱼皮二十来块稳稳当当。",
+    "quotes": [
+      {
+        "user": "桥兴大道白领",
+        "text": "牛三星配酸萝卜好开胃，坑腩炖得软烂入味不柴"
+      }
+    ]
+  },
+  {
+    "id": "lidehaixian_shiqiao",
+    "name": "利得火锅（番禺鱼皮角老字号）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "市桥·桥南",
+    "area": "市桥清河东路老牌食府",
+    "signature": "清汤手打鱼皮角 · 鲜切肥牛 · 炸腐竹",
+    "coords": [
+      22.9402,
+      113.3752
+    ],
+    "scores": {
+      "taste": 9.1,
+      "env": 5.2,
+      "service": 5.3
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 每日鲜打鲮鱼皮角",
+    "visualCheck": "清亮大地鱼猪骨汤底煮手打鱼皮角，久煮不散脆爽鲜甜。",
+    "aiSnark": "番禺人从小打边炉到大的老牌火锅店，没有海底捞式跪式服务，全凭一手鲜脆鱼皮角屹立数十年不倒。",
+    "quotes": [
+      {
+        "user": "清河东老食客",
+        "text": "来利得打边炉必点三份鱼皮角打底，汤清味鲜吃不腻"
+      }
+    ]
+  },
+  {
+    "id": "xiyunlai_shiqi",
+    "name": "喜运来酒家（石碁街坊早茶）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "饭点排队久"
+    ],
+    "region": "石碁·石楼·化龙",
+    "area": "石碁镇岐山路中心段",
+    "signature": "怀旧大笼叉烧包 · 猪肚烧卖 · 煎堆",
+    "coords": [
+      22.9598,
+      113.4285
+    ],
+    "scores": {
+      "taste": 8.9,
+      "env": 5.0,
+      "service": 5.0
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 乡镇老酒家传统点心部现做",
+    "visualCheck": "比拳头还大的传统开口笑叉烧包，老茶客一盅两件坐满大厅。",
+    "aiSnark": "石碁镇叔伯阿婆雷打不动的早茶大本营，周末人声鼎沸一位难求，点心扎实得很有年代感。",
+    "quotes": [
+      {
+        "user": "石碁本地人",
+        "text": "饮早茶去喜运来最接地气，叉烧包同煎堆还是小时候的味道"
+      }
+    ]
+  },
+  {
+    "id": "qifu_liangkejidanjianbing",
+    "name": "两颗鸡蛋煎饼（祈福缤纷汇档）",
+    "category": "gem",
+    "tagLabel": "口碑老店",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "祈福·钟村",
+    "area": "祈福缤纷世界小吃街区",
+    "signature": "现摊双蛋薄脆杂粮煎饼 · 卤肉培根卷",
+    "coords": [
+      22.9712,
+      113.3335
+    ],
+    "scores": {
+      "taste": 8.6,
+      "env": 5.8,
+      "service": 5.8
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 明档铁板现摊双鸡蛋现炸薄脆",
+    "visualCheck": "面糊现刮打入两颗鲜鸡蛋，夹入金黄焦脆果子。",
+    "aiSnark": "祈福缤纷汇逛街顺手解馋的良心小吃档，虽然要站路边等现摊几分钟，但滚烫酥脆远胜商场预制小吃。",
+    "quotes": [
+      {
+        "user": "祈福下午茶",
+        "text": "每次路过缤纷汇都要买一个双蛋加薄脆，趁热咬下去咔滋脆"
+      }
+    ]
+  },
+  {
+    "id": "haofan_panyu",
+    "name": "豪饭·野路子家庭菜馆",
+    "category": "hijack",
+    "tagLabel": "街坊私藏",
+    "traits": [
+      "街坊常去"
+    ],
+    "region": "南村·万博",
+    "area": "番禺南村/市桥交界社区巷",
+    "signature": "独创酱香家常小炒 · 秘制焖肉 · 锅巴饭",
+    "coords": [
+      22.9812,
+      113.3585
+    ],
+    "scores": {
+      "taste": 9.0,
+      "env": 4.9,
+      "service": 5.2
+    },
+    "premadeRisk": "low",
+    "premadeLabel": "现做锅气 · 家庭小灶现点现炒无预制",
+    "visualCheck": "抖音万赞探店实测十几个本地粉丝私信安利，自成一派的复合酱香。",
+    "aiSnark": "店小台少不预约容易扑空的家庭小馆，调味不按传统菜谱出牌却意外惊艳，街坊回头率极高。",
+    "quotes": [
+      {
+        "user": "NAV看广州 · 抖音实测",
+        "text": "十几个番禺粉丝私信安利的家庭菜馆，野路子调味确实有惊喜"
+      }
+    ]
+  }
+];
+
+    // 按口味口碑自然降序排列
+    SHOPS.sort((a, b) => b.scores.taste - a.scores.taste);
+
+    const DEFAULT_CENTER = [22.9760, 113.3650];
+    const DEFAULT_ZOOM = 12;
+
+    const map = L.map("map", {
+      center: DEFAULT_CENTER,
+      zoom: DEFAULT_ZOOM,
+      zoomControl: false,
+      preferCanvas: true
+    });
+
+    L.control.zoom({ position: "bottomright" }).addTo(map);
+
+    const tilePane = map.getPane("tilePane");
+    tilePane.classList.add("map-tone-light");
+
+    L.tileLayer("https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&scl=2&x={x}&y={y}&z={z}", {
+      attribution: "&copy; 广州番禺街道底图",
+      subdomains: "1234",
+      maxZoom: 18
+    }).addTo(map);
+
+    let currentFilter = "all";
+    let currentRegion = "all";
+    let searchKeyword = "";
+    let activeId = null;
+    let tourTimer = null;
+    let tourIdx = 0;
+
+    const markers = new Map();
+    const markerGroup = L.layerGroup().addTo(map);
+
+    function syncZoomClass() {
+      const container = map.getContainer();
+      container.classList.toggle("zoom-close", map.getZoom() >= 14);
+    }
+    map.on("zoomend", syncZoomClass);
+    syncZoomClass();
+
+    function createPinIcon(shop, isSelected) {
+      return L.divIcon({
+        className: "apple-div-pin",
+        html: `
+          <div class="apple-pin-wrap pin-${shop.category} ${isSelected ? "selected" : ""}">
+            <span class="pin-halo"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-caption">${shop.name}</span>
+          </div>
+        `,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      });
+    }
+
+    function getFiltered() {
+      const kw = searchKeyword.trim().toLowerCase();
+      return SHOPS.filter((s) => {
+        const catOk = currentFilter === "all" || s.category === currentFilter;
+        const regOk = currentRegion === "all" || s.region === currentRegion;
+        const kwOk =
+          !kw ||
+          s.name.toLowerCase().includes(kw) ||
+          s.area.toLowerCase().includes(kw) ||
+          s.region.toLowerCase().includes(kw) ||
+          s.signature.toLowerCase().includes(kw) ||
+          s.traits.some((t) => t.toLowerCase().includes(kw)) ||
+          s.aiSnark.toLowerCase().includes(kw);
+        return catOk && regOk && kwOk;
+      });
+    }
+
+    function renderList(list) {
+      const container = document.getElementById("shopList");
+      document.getElementById("resultSummary").textContent = `共 ${list.length} 家好店`;
+
+      if (!list.length) {
+        container.innerHTML = `<div style="padding:48px 16px;text-align:center;color:var(--text-tertiary);font-size:13px;">当前筛选下暂无店铺</div>`;
+        return;
+      }
+
+      container.innerHTML = list
+        .map((s) => {
+          return `
+            <div class="shop-item ${s.id === activeId ? "active" : ""}" data-id="${s.id}">
+              <div class="item-main">
+                <div class="item-title-row">
+                  <span class="status-dot dot-${s.category}"></span>
+                  <span class="item-name">${s.name}</span>
+                </div>
+                <div class="item-sub">${s.signature}</div>
+                <div class="item-meta-line">${s.region} · ${s.area}</div>
+                <div class="trait-row">
+                  ${s.traits.map((t) => `<span class="trait-tag">${t}</span>`).join("")}
+                </div>
+              </div>
+              <div class="item-score-col">
+                <div class="hero-taste">${s.scores.taste.toFixed(1)}</div>
+                <div class="sub-env">环境 ${s.scores.env.toFixed(1)}</div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      container.querySelectorAll(".shop-item").forEach((el) => {
+        el.addEventListener("click", () => {
+          stopTour();
+          selectShop(el.dataset.id, true);
+        });
+      });
+    }
+
+    function renderPins(list) {
+      markerGroup.clearLayers();
+      markers.clear();
+
+      list.forEach((s) => {
+        const m = L.marker(s.coords, {
+          icon: createPinIcon(s, s.id === activeId)
+        });
+        m.on("click", () => {
+          stopTour();
+          selectShop(s.id, true);
+        });
+        m.addTo(markerGroup);
+        markers.set(s.id, m);
+      });
+    }
+
+    function renderDetail(shop) {
+      const sheet = document.getElementById("detailSheet");
+      const body = document.getElementById("sheetBody");
+
+      const capCls =
+        shop.category === "gem" ? "cap-gem" : shop.category === "hijack" ? "cap-hijack" : "cap-bomb";
+      const riskCls =
+        shop.premadeRisk === "low" ? "risk-low" : shop.premadeRisk === "mid" ? "risk-mid" : "risk-high";
+      const primaryBar = `primary-${shop.category}`;
+
+      const avgEnvSrv = (shop.scores.env + shop.scores.service) / 2;
+      const diff = shop.scores.taste - avgEnvSrv;
+      const diffLabel =
+        shop.category === "bomb"
+          ? "名气大于实际出品"
+          : diff >= 4.0
+          ? "味道远超环境"
+          : "口味稳健在线";
+
+      body.innerHTML = `
+        <div class="badge-row">
+          <span class="cat-capsule ${capCls}">${shop.tagLabel}</span>
+          ${shop.traits.map((t) => `<span class="trait-tag">${t}</span>`).join("")}
+        </div>
+        <h2 class="sheet-title">${shop.name}</h2>
+        <p class="sheet-sub">${shop.region} · ${shop.area} · ${shop.signature}</p>
+
+        <div class="sheet-section" style="margin-top:0;">
+          <div class="section-head">
+            <span class="section-label">食客体验评分</span>
+            <span class="delta-pill">${diffLabel}</span>
+          </div>
+          <div class="score-row">
+            <span class="score-name">口味</span>
+            <div class="score-track"><div class="score-fill ${primaryBar}" data-w="${shop.scores.taste * 10}%"></div></div>
+            <span class="score-val">${shop.scores.taste.toFixed(1)}</span>
+          </div>
+          <div class="score-row">
+            <span class="score-name">环境</span>
+            <div class="score-track"><div class="score-fill muted" data-w="${shop.scores.env * 10}%"></div></div>
+            <span class="score-val">${shop.scores.env.toFixed(1)}</span>
+          </div>
+          <div class="score-row">
+            <span class="score-name">服务</span>
+            <div class="score-track"><div class="score-fill muted" data-w="${shop.scores.service * 10}%"></div></div>
+            <span class="score-val">${shop.scores.service.toFixed(1)}</span>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <div class="risk-header">
+            <span>门店点评</span>
+            <span class="risk-pill ${riskCls}">${shop.premadeLabel}</span>
+          </div>
+          <p class="snark-copy">${shop.aiSnark}</p>
+          <p class="visual-note">出品细节：${shop.visualCheck}</p>
+        </div>
+
+        <div class="sheet-section">
+          <div class="section-head">
+            <span class="section-label">食客真实评价</span>
+          </div>
+          <div class="quotes-stack">
+            ${shop.quotes
+              .map(
+                (q) => `
+                <div class="quote-card">
+                  <p class="quote-text">“${q.text}”</p>
+                  <div class="quote-author">— @${q.user}</div>
+                </div>
+              `
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+
+      sheet.classList.add("open");
+
+      requestAnimationFrame(() => {
+        body.querySelectorAll(".score-fill").forEach((bar) => {
+          bar.style.width = bar.dataset.w;
+        });
+      });
+    }
+
+    function selectShop(id, fly = true) {
+      const shop = SHOPS.find((s) => s.id === id);
+      if (!shop) return;
+      activeId = id;
+
+      document.querySelectorAll(".shop-item").forEach((el) => {
+        const match = el.dataset.id === id;
+        el.classList.toggle("active", match);
+        if (match) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      SHOPS.forEach((s) => {
+        const m = markers.get(s.id);
+        if (m) {
+          m.setIcon(createPinIcon(s, s.id === id));
+          m.setZIndexOffset(s.id === id ? 1000 : 0);
+        }
+      });
+
+      const isMobile = window.innerWidth <= 820;
+      if (isMobile) {
+        setMobileSheetState("collapsed");
+      }
+
+      if (fly) {
+        if (isMobile) {
+          map.flyTo([shop.coords[0] - 0.0048, shop.coords[1]], 15, {
+            animate: true,
+            duration: 0.9
+          });
+        } else {
+          map.flyTo([shop.coords[0] - 0.0014, shop.coords[1] + 0.010], 15, {
+            animate: true,
+            duration: 1.0
+          });
+        }
+      }
+
+      renderDetail(shop);
+    }
+
+    function syncUI(flyBounds = false) {
+      const list = getFiltered();
+      renderList(list);
+      renderPins(list);
+      if (flyBounds && list.length > 0) {
+        if (currentRegion === "all") {
+          map.flyTo(DEFAULT_CENTER, DEFAULT_ZOOM, { animate: true, duration: 0.9 });
+        } else {
+          const bounds = L.latLngBounds(list.map((s) => s.coords));
+          map.flyToBounds(bounds.pad(0.25), { maxZoom: 14, duration: 0.9 });
+        }
+      }
+    }
+
+    document.querySelectorAll(".seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        stopTour();
+        document.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        syncUI(false);
+      });
+    });
+
+    document.querySelectorAll(".region-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        stopTour();
+        document.querySelectorAll(".region-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        currentRegion = chip.dataset.region;
+        document.getElementById("detailSheet").classList.remove("open");
+        syncUI(true);
+      });
+    });
+
+    const sidebarEl = document.getElementById("sidebarSheet");
+    let mobileState = "mid";
+
+    function setMobileSheetState(state) {
+      mobileState = state;
+      sidebarEl.classList.remove("sheet-expanded", "sheet-mid", "sheet-collapsed");
+      sidebarEl.classList.add(`sheet-${state}`);
+    }
+
+    // Mobile grabber tap & touch swipe gesture
+    (function initMobileSheetGesture() {
+      const grabber = document.getElementById("sheetGrabber");
+      const header = sidebarEl.querySelector(".sidebar-header");
+      let startY = 0;
+      let dragging = false;
+
+      function cycleState() {
+        if (window.innerWidth > 820) return;
+        document.getElementById("detailSheet").classList.remove("open");
+        if (mobileState === "collapsed") setMobileSheetState("mid");
+        else if (mobileState === "mid") setMobileSheetState("expanded");
+        else setMobileSheetState("mid");
+      }
+
+      grabber.addEventListener("click", cycleState);
+
+      [grabber, header].forEach((handle) => {
+        handle.addEventListener("touchstart", (e) => {
+          if (window.innerWidth > 820) return;
+          startY = e.touches[0].clientY;
+          dragging = true;
+        }, { passive: true });
+
+        handle.addEventListener("touchend", (e) => {
+          if (!dragging || window.innerWidth > 820) return;
+          dragging = false;
+          const dy = e.changedTouches[0].clientY - startY;
+          if (Math.abs(dy) < 24) return;
+          document.getElementById("detailSheet").classList.remove("open");
+          if (dy < -30) {
+            setMobileSheetState(mobileState === "collapsed" ? "mid" : "expanded");
+          } else if (dy > 30) {
+            setMobileSheetState(mobileState === "expanded" ? "mid" : "collapsed");
+          }
+        }, { passive: true });
+      });
+    })();
+
+    document.getElementById("searchInput").addEventListener("focus", () => {
+      if (window.innerWidth <= 820) {
+        document.getElementById("detailSheet").classList.remove("open");
+        setMobileSheetState("expanded");
+      }
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      stopTour();
+      searchKeyword = e.target.value;
+      syncUI(false);
+    });
+
+    document.getElementById("closeSheet").addEventListener("click", () => {
+      stopTour();
+      document.getElementById("detailSheet").classList.remove("open");
+      if (window.innerWidth <= 820 && mobileState === "collapsed") {
+        setMobileSheetState("mid");
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      stopTour();
+      currentFilter = "all";
+      currentRegion = "all";
+      searchKeyword = "";
+      document.getElementById("searchInput").value = "";
+      document.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.filter === "all"));
+      document.querySelectorAll(".region-chip").forEach((c) => c.classList.toggle("active", c.dataset.region === "all"));
+      document.getElementById("detailSheet").classList.remove("open");
+      if (window.innerWidth <= 820) setMobileSheetState("mid");
+      syncUI(false);
+      map.flyTo(DEFAULT_CENTER, DEFAULT_ZOOM, { animate: true, duration: 0.95 });
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", (e) => {
+      const isDark = document.body.getAttribute("data-theme") === "dark";
+      const next = isDark ? "light" : "dark";
+      document.body.setAttribute("data-theme", next);
+      tilePane.classList.toggle("map-tone-light", next === "light");
+      tilePane.classList.toggle("map-tone-dark", next === "dark");
+      e.currentTarget.textContent = next === "dark" ? "浅色外观" : "深色外观";
+    });
+
+    function stopTour() {
+      if (tourTimer) {
+        clearInterval(tourTimer);
+        tourTimer = null;
+        const btn = document.getElementById("tourBtn");
+        btn.classList.remove("active-tour");
+        btn.textContent = "自动巡航";
+      }
+    }
+
+    document.getElementById("tourBtn").addEventListener("click", () => {
+      const btn = document.getElementById("tourBtn");
+      if (tourTimer) {
+        stopTour();
+        return;
+      }
+      const list = getFiltered();
+      if (!list.length) return;
+      btn.classList.add("active-tour");
+      btn.textContent = "停止巡航";
+      tourIdx = 0;
+      selectShop(list[tourIdx].id, true);
+      tourTimer = setInterval(() => {
+        const cur = getFiltered();
+        if (!cur.length) return stopTour();
+        tourIdx = (tourIdx + 1) % cur.length;
+        selectShop(cur[tourIdx].id, true);
+      }, 3800);
+    });
+
+    document.getElementById("statTotal").textContent = SHOPS.length;
+    syncUI(false);
+  </script>
+</body>
+</html>

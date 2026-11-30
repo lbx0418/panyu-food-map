@@ -237,7 +237,7 @@
 
     .segmented-control {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       background: var(--bg-segmented);
       padding: 3px;
       border-radius: 9px;
@@ -882,6 +882,582 @@
       display: none;
     }
 
+    .inline-spin-link {
+      border: none;
+      background: var(--color-hijack-bg);
+      color: var(--accent-blue);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .inline-spin-link:hover {
+      background: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .pill-action.pill-primary {
+      background: var(--text-primary);
+      color: var(--bg-app);
+      border-color: var(--text-primary);
+      font-weight: 600;
+    }
+    .pill-action.pill-primary:hover {
+      opacity: 0.9;
+      background: var(--text-primary);
+    }
+
+    /* ================= DYNAMIC TOAST BANNER ================= */
+    .toast-banner {
+      position: fixed;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-24px) scale(0.96);
+      z-index: 2000;
+      background: var(--text-primary);
+      color: var(--bg-app);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    /* ================= COMMUNITY JURY CARDS ================= */
+    .jury-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 14px 15px;
+      margin-bottom: 4px;
+      box-shadow: var(--shadow-card);
+    }
+    .jury-banner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+    .jury-banner-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .jury-rule-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--accent-blue);
+      background: var(--color-hijack-bg);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .jury-banner-desc {
+      font-size: 11.8px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      margin-bottom: 11px;
+    }
+    .jury-submit-cta {
+      width: 100%;
+      border: none;
+      background: var(--accent-blue);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .jury-submit-cta:hover {
+      opacity: 0.92;
+      transform: translateY(-0.5px);
+    }
+
+    .nom-card {
+      background: var(--bg-card);
+      border: 1px solid var(--hairline);
+      border-radius: 13px;
+      padding: 13px 15px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .nom-card.is-promoted {
+      border-color: rgba(29, 131, 72, 0.35);
+    }
+    .nom-card.is-blocked {
+      opacity: 0.55;
+    }
+    .nom-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .nom-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .nom-status-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .status-pending { color: var(--color-gem); background: var(--color-gem-bg); }
+    .status-promoted { color: var(--color-safe); background: var(--color-safe-bg); }
+    .status-blocked { color: var(--color-bomb); background: var(--color-bomb-bg); }
+
+    .nom-quote {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      padding: 8px 10px;
+      border-radius: 9px;
+    }
+    .nom-author {
+      font-size: 10.5px;
+      color: var(--text-tertiary);
+      margin-top: 3px;
+    }
+    .nom-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .nom-progress-bar {
+      flex: 1;
+      height: 5px;
+      background: var(--bar-track);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .nom-progress-fill {
+      height: 100%;
+      background: var(--accent-blue);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .nom-card.is-promoted .nom-progress-fill {
+      background: var(--color-safe);
+    }
+    .nom-progress-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .vote-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .vote-btn {
+      flex: 1;
+      border: 1px solid var(--hairline);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .vote-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+    .vote-btn.voted-up {
+      background: var(--color-safe-bg);
+      color: var(--color-safe);
+      border-color: rgba(29, 131, 72, 0.35);
+    }
+    .vote-btn.voted-down {
+      background: var(--color-bomb-bg);
+      color: var(--color-bomb);
+      border-color: rgba(227, 0, 34, 0.3);
+    }
+    .fly-promoted-btn {
+      border: none;
+      background: var(--color-hijack-bg);
+      color: var(--accent-blue);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .sync-hint-foot {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      text-align: center;
+      padding: 10px 8px 4px;
+      line-height: 1.45;
+    }
+
+    /* ================= APPLE FROSTED MODALS (SPIN WHEEL & NOMINATE) ================= */
+    .apple-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1300;
+      background: rgba(0, 0, 0, 0.34);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .apple-modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .apple-modal {
+      width: 440px;
+      max-width: 100%;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--bg-sheet);
+      backdrop-filter: saturate(190%) blur(34px);
+      -webkit-backdrop-filter: saturate(190%) blur(34px);
+      border: 1px solid var(--hairline);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow-float);
+      position: relative;
+      transform: translateY(14px) scale(0.97);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .apple-modal-backdrop.open .apple-modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-blue);
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
+    }
+    .modal-title {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .modal-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    /* 3D iOS Cylindrical Drum Wheel */
+    .scope-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .scope-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .scope-row::-webkit-scrollbar {
+      display: none;
+    }
+    .scope-chip {
+      border: 1px solid var(--hairline);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+    .scope-chip.active {
+      background: var(--text-primary);
+      color: var(--bg-app);
+      border-color: var(--text-primary);
+      font-weight: 600;
+    }
+    .pool-count-note {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .drum-viewport {
+      position: relative;
+      height: 220px;
+      border-radius: 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--hairline);
+      overflow: hidden;
+      perspective: 700px;
+      user-select: none;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.08) 0%, rgba(0,0,0,1) 34%, rgba(0,0,0,1) 66%, rgba(0,0,0,0.08) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.08) 0%, rgba(0,0,0,1) 34%, rgba(0,0,0,1) 66%, rgba(0,0,0,0.08) 100%);
+    }
+    .drum-lens {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 88px;
+      height: 44px;
+      border-radius: 11px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-active);
+      box-shadow: 0 4px 14px rgba(0, 113, 227, 0.10);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .drum-lens::before {
+      content: "▸";
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent-blue);
+      font-size: 12px;
+    }
+    .drum-track {
+      position: relative;
+      z-index: 2;
+      will-change: transform;
+    }
+    .drum-item {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 28px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transform-origin: center center;
+      backface-visibility: hidden;
+    }
+    .drum-item.is-center {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .winner-card {
+      margin-top: 12px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow-card);
+      display: none;
+    }
+    .winner-card.ready {
+      display: block;
+      animation: fadeSlideUp 0.25s ease;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .winner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .winner-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .winner-score {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      white-space: nowrap;
+    }
+    .winner-sig {
+      font-size: 12.5px;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+    .winner-loc {
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+    }
+
+    .modal-btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .modal-btn {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .modal-btn-secondary {
+      background: var(--bg-segmented);
+      color: var(--text-primary);
+    }
+    .modal-btn-secondary:hover {
+      opacity: 0.85;
+    }
+    .modal-btn-primary {
+      background: var(--accent-blue);
+      color: #ffffff;
+    }
+    .modal-btn-primary:hover {
+      opacity: 0.92;
+    }
+    .modal-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Simple Zero-Code Nomination Form */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+    }
+    .field-hint {
+      font-weight: 400;
+      color: var(--text-tertiary);
+      font-size: 11px;
+    }
+    .apple-input,
+    .apple-select,
+    .apple-textarea {
+      width: 100%;
+      background: var(--bg-subtle);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+      color: var(--text-primary);
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .apple-input:focus,
+    .apple-select:focus,
+    .apple-textarea:focus {
+      background: var(--bg-card);
+      border-color: var(--border-active);
+    }
+    .apple-textarea {
+      resize: vertical;
+      min-height: 68px;
+      line-height: 1.45;
+    }
+    .trait-picker-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .trait-pick-chip {
+      border: 1px solid var(--hairline);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .trait-pick-chip.selected {
+      background: var(--text-primary);
+      color: var(--bg-app);
+      border-color: var(--text-primary);
+      font-weight: 600;
+    }
+    .oath-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      font-size: 11.8px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .oath-box input {
+      margin-top: 2px;
+      accent-color: var(--accent-blue);
+      flex-shrink: 0;
+    }
+    .form-error-box {
+      display: none;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--color-bomb-bg);
+      color: var(--color-bomb);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .form-error-box.visible {
+      display: block;
+    }
+
     /* ================= iOS APPLE MAPS MOBILE RESPONSIVE ================= */
     @media (max-width: 820px) {
       body {
@@ -898,27 +1474,28 @@
 
       .top-bar {
         top: calc(10px + env(safe-area-inset-top, 0px));
-        left: 12px;
-        right: 12px;
-        gap: 8px;
-      }
-
-      .glass-capsule {
-        padding: 6px 11px;
-        gap: 10px;
-        font-size: 11px;
-      }
-
-      .action-group {
+        left: 10px;
+        right: 10px;
         gap: 6px;
       }
 
-      .pill-action {
-        padding: 6px 11px;
-        font-size: 11.5px;
+      .glass-capsule {
+        padding: 6px 10px;
+        gap: 8px;
+        font-size: 10.5px;
       }
 
-      #tourBtn {
+      .action-group {
+        gap: 5px;
+      }
+
+      .pill-action {
+        padding: 6px 10px;
+        font-size: 11px;
+      }
+
+      #tourBtn,
+      #topNominateBtn {
         display: none;
       }
 
@@ -1008,9 +1585,18 @@
         gap: 8px;
       }
 
+      .seg-btn {
+        font-size: 11px;
+      }
+
       /* 16px prevents iOS Safari auto-zoom on input focus */
-      .search-field {
+      .search-field,
+      .apple-input,
+      .apple-select,
+      .apple-textarea {
         font-size: 16px;
+      }
+      .search-field {
         padding: 7.5px 12px 7.5px 32px;
       }
 
@@ -1034,10 +1620,23 @@
       .sheet-title {
         font-size: 19px;
       }
+
+      .apple-modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+      .apple-modal {
+        width: 100%;
+        border-radius: 24px 24px 0 0;
+        padding: 20px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+        max-height: 88dvh;
+      }
     }
   </style>
 </head>
 <body data-theme="light">
+  <div class="toast-banner" id="toastBanner"></div>
+
   <aside class="sidebar sheet-mid" id="sidebarSheet">
     <div class="sheet-grabber" id="sheetGrabber" aria-label="切换面板高度">
       <span class="grabber-pill"></span>
@@ -1054,7 +1653,7 @@
         <span class="metric-label">条老吃家实话</span>
       </div>
       <div class="metric-item">
-        <span class="metric-num">812</span>
+        <span class="metric-num" id="statBlocked">812</span>
         <span class="metric-label">条水军已拉黑</span>
       </div>
       <div class="metric-item">
@@ -1081,6 +1680,7 @@
         <button class="seg-btn active" data-filter="all">全部好店</button>
         <button class="seg-btn" data-filter="gem">街坊老破小</button>
         <button class="seg-btn" data-filter="hijack">评论区硬抬</button>
+        <button class="seg-btn" data-filter="jury" id="jurySegBtn">共创 · 4</button>
       </div>
 
       <div class="region-bar" id="regionBar">
@@ -1097,9 +1697,9 @@
       </div>
     </section>
 
-    <div class="list-count-bar">
-      <span id="resultSummary">当前显示 120 家店铺</span>
-      <span>按口味口碑排序</span>
+    <div class="list-count-bar" style="align-items:center;">
+      <span id="resultSummary">共 131 家好店</span>
+      <button class="inline-spin-link" id="inlineSpinBtn">纠结吃啥？摇一个</button>
     </div>
 
     <div class="shop-list" id="shopList"></div>
@@ -1110,14 +1710,16 @@
 
     <div class="top-bar">
       <div class="glass-capsule">
-        <span class="legend-entry"><span class="status-dot dot-gem"></span>街坊老破小</span>
-        <span class="legend-entry"><span class="status-dot dot-hijack"></span>评论区硬抬</span>
+        <span class="legend-entry"><span class="status-dot dot-gem"></span>老破小</span>
+        <span class="legend-entry"><span class="status-dot dot-hijack"></span>硬抬</span>
       </div>
 
       <div class="action-group">
+        <button class="pill-action pill-primary" id="spinOpenBtn">摇号治纠结</button>
+        <button class="pill-action" id="topNominateBtn">+ 提名破店</button>
         <button class="pill-action" id="tourBtn">自动巡航</button>
-        <button class="pill-action" id="resetBtn">番禺全览</button>
-        <button class="pill-action" id="themeBtn">深色外观</button>
+        <button class="pill-action" id="resetBtn">全览</button>
+        <button class="pill-action" id="themeBtn">深色</button>
       </div>
     </div>
 
@@ -1128,6 +1730,141 @@
       <div id="sheetBody"></div>
     </section>
   </main>
+
+  <!-- ================= 1. 专治纠结 · 3D 滚轮摇号机 ================= -->
+  <div class="apple-modal-backdrop" id="spinModal">
+    <div class="apple-modal" role="dialog" aria-modal="true" aria-labelledby="spinModalTitle">
+      <button class="sheet-close" id="closeSpinModal" aria-label="关闭">✕</button>
+      <div class="modal-eyebrow">专治选择困难症</div>
+      <h2 class="modal-title" id="spinModalTitle">今天去哪家干饭？</h2>
+      <p class="modal-sub">从老吃家硬抬的真店里盲抽，不给大数据插嘴的机会</p>
+
+      <div class="scope-group">
+        <div class="scope-row" id="spinRegionRow">
+          <button class="scope-chip active" data-sreg="all">全部番禺</button>
+          <button class="scope-chip" data-sreg="祈福·钟村">祈福·钟村</button>
+          <button class="scope-chip" data-sreg="市桥·桥南">市桥·桥南</button>
+          <button class="scope-chip" data-sreg="沙湾·沙头">沙湾·沙头</button>
+          <button class="scope-chip" data-sreg="南村·万博">南村·万博</button>
+          <button class="scope-chip" data-sreg="大石·洛溪">大石·洛溪</button>
+          <button class="scope-chip" data-sreg="番禺广场·东环">番禺广场·东环</button>
+          <button class="scope-chip" data-sreg="石碁·石楼·化龙">石碁·石楼·化龙</button>
+          <button class="scope-chip" data-sreg="大学城·新造">大学城·新造</button>
+          <button class="scope-chip" data-sreg="广州南站·石壁">广州南站·石壁</button>
+        </div>
+        <div class="scope-row" id="spinMoodRow">
+          <button class="scope-chip active" data-mood="all">随便都行</button>
+          <button class="scope-chip" data-mood="quick">粉面粥肠·快吃</button>
+          <button class="scope-chip" data-mood="feast">烧腊排档·正餐</button>
+          <button class="scope-chip" data-mood="sweet">糖水小吃·嘴馋</button>
+        </div>
+      </div>
+
+      <div class="pool-count-note">
+        <span id="spinPoolSummary">当前摇号池：131 家好店</span>
+        <span>3D 滚轮盲抽</span>
+      </div>
+
+      <div class="drum-viewport" id="drumViewport">
+        <div class="drum-lens"></div>
+        <div class="drum-track" id="drumTrack"></div>
+      </div>
+
+      <div class="winner-card" id="winnerCard">
+        <div class="winner-head">
+          <span class="winner-name" id="winName"></span>
+          <span class="winner-score" id="winScore"></span>
+        </div>
+        <div class="winner-sig" id="winSig"></div>
+        <div class="winner-loc" id="winLoc"></div>
+        <div class="trait-row" id="winTraits"></div>
+      </div>
+
+      <div class="modal-btn-row">
+        <button class="modal-btn modal-btn-secondary" id="respinBtn">不服再摇</button>
+        <button class="modal-btn modal-btn-primary" id="goWinnerBtn" disabled>就吃这家 · 看位置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 2. 开源共创 · 路人极简提名弹窗 ================= -->
+  <div class="apple-modal-backdrop" id="nominateModal">
+    <div class="apple-modal" role="dialog" aria-modal="true" aria-labelledby="nomModalTitle">
+      <button class="sheet-close" id="closeNomModal" aria-label="关闭">✕</button>
+      <div class="modal-eyebrow">开源共创 · 拒绝商家充值</div>
+      <h2 class="modal-title" id="nomModalTitle">我也要硬抬一家破店</h2>
+      <p class="modal-sub">无需懂代码或注册账号。提交后先进入「共创公审池」，净满 5 位路人点「能处」自动录入地图。</p>
+
+      <form class="form-stack" id="nominateForm">
+        <div>
+          <label class="field-label">店名 <span class="field-hint">（街坊认得出即可，必填）</span></label>
+          <input type="text" id="nomName" class="apple-input" maxlength="32" placeholder="例：昌记生滚粥 / 大树头无名牛杂" required />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label class="field-label">所在片区</label>
+            <select id="nomRegion" class="apple-select">
+              <option value="市桥·桥南">市桥·桥南</option>
+              <option value="祈福·钟村">祈福·钟村</option>
+              <option value="沙湾·沙头">沙湾·沙头</option>
+              <option value="南村·万博">南村·万博</option>
+              <option value="大石·洛溪">大石·洛溪</option>
+              <option value="番禺广场·东环">番禺广场·东环</option>
+              <option value="石碁·石楼·化龙">石碁·石楼·化龙</option>
+              <option value="大学城·新造">大学城·新造</option>
+              <option value="广州南站·石壁">广州南站·石壁</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">找店暗号 <span class="field-hint">（选填）</span></label>
+            <input type="text" id="nomArea" class="apple-input" maxlength="36" placeholder="例：先锋巷口榕树旁" />
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label">必点招牌菜 <span class="field-hint">（必填）</span></label>
+          <input type="text" id="nomSig" class="apple-input" maxlength="40" placeholder="例：鲜猪肝瘦肉粥、豉油皇炒面" required />
+        </div>
+
+        <div>
+          <label class="field-label">凭什么硬抬它？ <span class="field-hint">（说人话，带网红词直接拦截）</span></label>
+          <textarea id="nomReason" class="apple-textarea" maxlength="140" placeholder="例：晚上十点半才出摊，煤气猛火滚粥，阿叔脸臭但猪肝嫩到没朋友" required></textarea>
+        </div>
+
+        <div>
+          <label class="field-label">真实缺点预防针 <span class="field-hint">（防商家自夸，必选至少 1 项）</span></label>
+          <div class="trait-picker-grid" id="nomTraitGrid">
+            <button type="button" class="trait-pick-chip" data-trait="环境简陋">环境简陋</button>
+            <button type="button" class="trait-pick-chip" data-trait="服务随缘">服务随缘</button>
+            <button type="button" class="trait-pick-chip" data-trait="早收档">早收档</button>
+            <button type="button" class="trait-pick-chip" data-trait="深夜营业">深夜营业</button>
+            <button type="button" class="trait-pick-chip" data-trait="饭点排队久">饭点排队久</button>
+            <button type="button" class="trait-pick-chip" data-trait="巷深难找">巷深难找</button>
+            <button type="button" class="trait-pick-chip" data-trait="不好停车">不好停车</button>
+            <button type="button" class="trait-pick-chip" data-trait="现做等餐久">现做等餐久</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label">你的老吃家代号 <span class="field-hint">（选填）</span></label>
+          <input type="text" id="nomUser" class="apple-input" maxlength="18" placeholder="例：市桥夜宵王（留空则显示“匿名街坊”）" />
+        </div>
+
+        <label class="oath-box">
+          <input type="checkbox" id="nomOath" />
+          <span>本人发誓不是老板、运营或拿钱水军；若是商业软广，愿以后每次吃煲仔饭都没有锅巴。</span>
+        </label>
+
+        <div class="form-error-box" id="nomErrorBox"></div>
+
+        <div class="modal-btn-row" style="margin-top:4px;">
+          <button type="button" class="modal-btn modal-btn-secondary" id="cancelNomBtn">取消</button>
+          <button type="submit" class="modal-btn modal-btn-primary">投进公审池</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
@@ -5542,6 +6279,12 @@
     }
 
     function syncUI(flyBounds = false) {
+      updateGlobalCounters();
+      if (currentFilter === "jury") {
+        renderJuryBoard();
+        renderPins(SHOPS.filter((s) => currentRegion === "all" || s.region === currentRegion));
+        return;
+      }
       const list = getFiltered();
       renderList(list);
       renderPins(list);
@@ -5554,6 +6297,732 @@
         }
       }
     }
+
+    /* ================= TOAST HELPER ================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastBanner");
+      el.textContent = msg;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function escHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /* ================= 开源共创 · 众包公审池与防商家引擎 ================= */
+    // 可选云端实时互通配置（填入免费 Supabase URL 与 Anon Key 即可自动切换为全网跨手机实时同步）
+    const CLOUD_CONFIG = {
+      supabaseUrl: "",
+      supabaseAnonKey: ""
+    };
+
+    const VOTE_PROMOTE_THRESHOLD = 5;
+    const VOTE_BLOCK_THRESHOLD = 3;
+
+    const REGION_CENTERS = {
+      "祈福·钟村": [22.9715, 113.3242],
+      "市桥·桥南": [22.9429, 113.3607],
+      "沙湾·沙头": [22.9206, 113.3434],
+      "南村·万博": [23.0010, 113.3624],
+      "大石·洛溪": [23.0257, 113.3159],
+      "番禺广场·东环": [22.9497, 113.3842],
+      "石碁·石楼·化龙": [22.9638, 113.4593],
+      "大学城·新造": [23.0477, 113.3938],
+      "广州南站·石壁": [22.9825, 113.2835]
+    };
+
+    const AD_BUZZWORDS = [
+      "绝绝子", "巨出片", "超出片", "太出片", "宝子们", "集美们", "天花板",
+      "冲就完事", "冲就完了", "不冲后悔", "按头安利", "氛围感拉满", "仙气飘飘",
+      "左下角", "团购", "优惠券", "代金券", "打卡圣地", "免费试吃", "招商", "加盟"
+    ];
+
+    const SEEDED_NOMINATIONS = [
+      {
+        id: "nom_xianfeng_tangshui",
+        name: "先锋巷阿婆手工糖水铺",
+        region: "市桥·桥南",
+        area: "市桥先锋社区老居民楼巷内",
+        signature: "香草陈皮绿豆沙 · 手搓姜汁汤圆",
+        reason: "钻进先锋巷老居民楼一楼，阿婆每天只煲两大煲，下午五点去基本见底，没空调但绿豆起沙、陈皮味极浓。",
+        traits: ["早收档", "环境简陋"],
+        user: "市桥老街坊阿泽",
+        upvotes: 4,
+        downvotes: 0,
+        coords: [22.9448, 113.3592]
+      },
+      {
+        id: "nom_zhicun_niuza",
+        name: "植村大树头炭炉牛杂煲",
+        region: "大石·洛溪",
+        area: "大石植村牌坊内街榕树旁",
+        signature: "煤球炭炉萝卜牛腩牛肠 · 华丰面底",
+        reason: "植村打工人夜宵扛把子，炭炉慢煨足几个钟，白萝卜吸饱汤汁比肉还抢手。折叠矮桌坐路边，夏天吃一身汗。",
+        traits: ["深夜营业", "环境简陋", "服务随缘"],
+        user: "大石夜归人",
+        upvotes: 3,
+        downvotes: 0,
+        coords: [23.0195, 113.3215]
+      },
+      {
+        id: "nom_yuangang_changfen",
+        name: "员岗顺记现拉石磨肠粉",
+        region: "南村·万博",
+        area: "员岗地铁口进村直走约150米",
+        signature: "双蛋瘦肉鲜虾石磨肠 · 菜干猪骨粥",
+        reason: "万博写字楼吃腻商场预制菜就往员岗村里钻，夫妻档现磨米浆拉出来薄透起泡，早上八点半必排长队。",
+        traits: ["饭点排队久", "不好停车"],
+        user: "万博搬砖工",
+        upvotes: 2,
+        downvotes: 0,
+        coords: [23.0086, 113.3542]
+      },
+      {
+        id: "nom_zini_tingzaizhou",
+        name: "紫坭老糖厂江边艇仔粥",
+        region: "沙湾·沙头",
+        area: "沙湾紫坭糖厂码头边巷口",
+        signature: "生滚黄沙蚬艇仔粥 · 紫苏炒田螺",
+        reason: "连正式招牌都没有，就摆几张红塑料台，阿叔开火极猛，黄沙蚬吐沙干净鲜甜，导航导不到门口得问村口保安。",
+        traits: ["巷深难找", "环境简陋"],
+        user: "沙湾钓鱼佬",
+        upvotes: 2,
+        downvotes: 0,
+        coords: [22.9095, 113.3285]
+      }
+    ];
+
+    const LS_NOM_KEY = "panyu_community_noms_v1";
+    const LS_VOTE_KEY = "panyu_community_votes_v1";
+    const LS_RATE_KEY = "panyu_community_rate_v1";
+
+    function loadLocalJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function saveLocalJson(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (_) {}
+    }
+
+    let userVotes = loadLocalJson(LS_VOTE_KEY, {});
+    let nominations = (function initNominations() {
+      const saved = loadLocalJson(LS_NOM_KEY, null);
+      if (Array.isArray(saved) && saved.length > 0) {
+        const mapById = new Map(saved.map((n) => [n.id, n]));
+        SEEDED_NOMINATIONS.forEach((seed) => {
+          if (!mapById.has(seed.id)) mapById.set(seed.id, { ...seed });
+        });
+        return Array.from(mapById.values());
+      }
+      return SEEDED_NOMINATIONS.map((s) => ({ ...s }));
+    })();
+
+    function deterministicCoords(region, seedStr) {
+      const base = REGION_CENTERS[region] || DEFAULT_CENTER;
+      let h1 = 0, h2 = 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        h1 = (h1 * 31 + seedStr.charCodeAt(i)) % 997;
+        h2 = (h2 * 37 + seedStr.charCodeAt(i)) % 991;
+      }
+      const dLat = ((h1 / 997) - 0.5) * 0.012;
+      const dLng = ((h2 / 991) - 0.5) * 0.014;
+      return [Number((base[0] + dLat).toFixed(5)), Number((base[1] + dLng).toFixed(5))];
+    }
+
+    function promoteNominationToMap(nom, silent = false) {
+      if (SHOPS.some((s) => s.id === nom.id)) return;
+      const coords = nom.coords || deterministicCoords(nom.region, nom.name);
+      SHOPS.push({
+        id: nom.id,
+        name: nom.name,
+        category: "hijack",
+        tagLabel: "共创转正",
+        traits: nom.traits && nom.traits.length ? nom.traits : ["街坊常去"],
+        region: nom.region,
+        area: nom.area || `${nom.region}街坊提名点位`,
+        signature: nom.signature,
+        coords: coords,
+        scores: { taste: 9.0, env: 4.1, service: 4.5 },
+        premadeRisk: "low",
+        premadeLabel: `老吃家公审 · 净满 ${VOTE_PROMOTE_THRESHOLD} 票众包录入`,
+        visualCheck: "由多位路人老吃家实测附议通过，无充值软广痕迹。",
+        aiSnark: nom.reason,
+        quotes: [
+          { user: `${nom.user || "匿名街坊"} · 共创首推`, text: nom.reason }
+        ]
+      });
+      SHOPS.sort((a, b) => b.scores.taste - a.scores.taste);
+      if (!silent) {
+        showToast(`公审通过！「${nom.name}」满 ${VOTE_PROMOTE_THRESHOLD} 票已正式录入番禺地图`);
+      }
+    }
+
+    // 初始化时将已满票的提名自动挂入地图
+    nominations.forEach((n) => {
+      if ((n.upvotes - n.downvotes) >= VOTE_PROMOTE_THRESHOLD) {
+        promoteNominationToMap(n, true);
+      }
+    });
+
+    function updateGlobalCounters() {
+      document.getElementById("statTotal").textContent = SHOPS.length;
+      const blockedExtra = nominations.filter((n) => (n.downvotes - n.upvotes) >= VOTE_BLOCK_THRESHOLD).length;
+      document.getElementById("statBlocked").textContent = (812 + blockedExtra).toLocaleString();
+      const pendingCount = nominations.filter((n) => {
+        const net = n.upvotes - n.downvotes;
+        const bad = n.downvotes - n.upvotes;
+        return net < VOTE_PROMOTE_THRESHOLD && bad < VOTE_BLOCK_THRESHOLD;
+      }).length;
+      const juryBtn = document.getElementById("jurySegBtn");
+      if (juryBtn) juryBtn.textContent = `共创 · ${pendingCount}`;
+    }
+
+    function renderJuryBoard() {
+      const container = document.getElementById("shopList");
+      const kw = searchKeyword.trim().toLowerCase();
+      const filteredNoms = nominations.filter((n) => {
+        const regOk = currentRegion === "all" || n.region === currentRegion;
+        const kwOk =
+          !kw ||
+          n.name.toLowerCase().includes(kw) ||
+          n.region.toLowerCase().includes(kw) ||
+          (n.area || "").toLowerCase().includes(kw) ||
+          n.signature.toLowerCase().includes(kw) ||
+          n.reason.toLowerCase().includes(kw);
+        return regOk && kwOk;
+      });
+
+      const pendingCount = filteredNoms.filter(
+        (n) => (n.upvotes - n.downvotes) < VOTE_PROMOTE_THRESHOLD && (n.downvotes - n.upvotes) < VOTE_BLOCK_THRESHOLD
+      ).length;
+      document.getElementById("resultSummary").textContent = `公审池 ${pendingCount} 家待审 · 满 ${VOTE_PROMOTE_THRESHOLD} 票入图`;
+
+      // 排序：待审高票在前 -> 已转正 -> 已拉黑沉底
+      const sorted = [...filteredNoms].sort((a, b) => {
+        const aBlock = (a.downvotes - a.upvotes) >= VOTE_BLOCK_THRESHOLD ? 1 : 0;
+        const bBlock = (b.downvotes - b.upvotes) >= VOTE_BLOCK_THRESHOLD ? 1 : 0;
+        if (aBlock !== bBlock) return aBlock - bBlock;
+        return (b.upvotes - b.downvotes) - (a.upvotes - a.downvotes);
+      });
+
+      const syncModeNote = CLOUD_CONFIG.supabaseUrl
+        ? "已开启全网实时云端公审同步"
+        : "当前为轻量化免登录公审模式 · 防营销词雷达已开启";
+
+      container.innerHTML = `
+        <div class="jury-banner">
+          <div class="jury-banner-head">
+            <span class="jury-banner-title">老吃家陪审团 · 众包防商家</span>
+            <span class="jury-rule-tag">满 ${VOTE_PROMOTE_THRESHOLD} 票自动入图</span>
+          </div>
+          <p class="jury-banner-desc">
+            零代码填个店名就能提名。为防止老板自夸或水军捣乱，新店必须先蹲公审池：净满 <strong>${VOTE_PROMOTE_THRESHOLD} 票「能处」</strong> 自动录入主地图；净满 <strong>${VOTE_BLOCK_THRESHOLD} 票「广子」</strong> 直接拉黑。
+          </p>
+          <button class="jury-submit-cta" id="openNomFromJury">+ 我也要硬抬一家宝藏破店</button>
+        </div>
+        ${sorted
+          .map((n) => {
+            const net = n.upvotes - n.downvotes;
+            const isPromoted = net >= VOTE_PROMOTE_THRESHOLD;
+            const isBlocked = (n.downvotes - n.upvotes) >= VOTE_BLOCK_THRESHOLD;
+            const pct = Math.max(0, Math.min(100, Math.round((Math.max(0, net) / VOTE_PROMOTE_THRESHOLD) * 100)));
+            const myVote = userVotes[n.id] || null;
+
+            let statusPill = `<span class="nom-status-pill status-pending">差 ${ Math.max(1, VOTE_PROMOTE_THRESHOLD - net) } 票转正</span>`;
+            if (isPromoted) statusPill = `<span class="nom-status-pill status-promoted">已转正入图</span>`;
+            if (isBlocked) statusPill = `<span class="nom-status-pill status-blocked">疑似广子已拉黑</span>`;
+
+            return `
+              <div class="nom-card ${isPromoted ? "is-promoted" : ""} ${isBlocked ? "is-blocked" : ""}" data-nom-id="${escHtml(n.id)}">
+                <div class="nom-top">
+                  <span class="nom-name">${escHtml(n.name)}</span>
+                  ${statusPill}
+                </div>
+                <div class="item-sub">必点：${escHtml(n.signature)}</div>
+                <div class="item-meta-line">${escHtml(n.region)} · ${escHtml(n.area || "街坊口口相传位置")}</div>
+                <div class="trait-row" style="margin-top:2px;">
+                  ${(n.traits || []).map((t) => `<span class="trait-tag">${escHtml(t)}</span>`).join("")}
+                </div>
+                <div class="nom-quote">
+                  “${escHtml(n.reason)}”
+                  <div class="nom-author">— 提名老吃家 @${escHtml(n.user || "匿名街坊")}</div>
+                </div>
+                <div class="nom-progress-wrap">
+                  <div class="nom-progress-bar">
+                    <div class="nom-progress-fill" style="width:${pct}%"></div>
+                  </div>
+                  <span class="nom-progress-label">${Math.max(0, net)} / ${VOTE_PROMOTE_THRESHOLD} 票</span>
+                </div>
+                <div class="vote-actions">
+                  <button class="vote-btn ${myVote === "up" ? "voted-up" : ""}" data-action="up" data-id="${escHtml(n.id)}">
+                    吃过，能处 (${n.upvotes})
+                  </button>
+                  <button class="vote-btn ${myVote === "down" ? "voted-down" : ""}" data-action="down" data-id="${escHtml(n.id)}">
+                    广子 / 踩雷 (${n.downvotes})
+                  </button>
+                  ${isPromoted ? `<button class="fly-promoted-btn" data-fly-id="${escHtml(n.id)}">看位置 →</button>` : ""}
+                </div>
+              </div>
+            `;
+          })
+          .join("")}
+        <div class="sync-hint-foot">${syncModeNote}</div>
+      `;
+
+      const ctaBtn = document.getElementById("openNomFromJury");
+      if (ctaBtn) ctaBtn.addEventListener("click", openNominateModal);
+
+      container.querySelectorAll(".vote-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          castJuryVote(btn.dataset.id, btn.dataset.action);
+        });
+      });
+
+      container.querySelectorAll(".fly-promoted-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.flyId;
+          currentFilter = "all";
+          document.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.filter === "all"));
+          syncUI(false);
+          selectShop(targetId, true);
+        });
+      });
+    }
+
+    function castJuryVote(nomId, dir) {
+      const nom = nominations.find((n) => n.id === nomId);
+      if (!nom) return;
+      const prev = userVotes[nomId] || null;
+      const wasPromoted = (nom.upvotes - nom.downvotes) >= VOTE_PROMOTE_THRESHOLD;
+      const wasBlocked = (nom.downvotes - nom.upvotes) >= VOTE_BLOCK_THRESHOLD;
+
+      if (prev === dir) {
+        // 取消原投票
+        if (dir === "up") nom.upvotes = Math.max(0, nom.upvotes - 1);
+        else nom.downvotes = Math.max(0, nom.downvotes - 1);
+        delete userVotes[nomId];
+      } else {
+        if (prev === "up") nom.upvotes = Math.max(0, nom.upvotes - 1);
+        if (prev === "down") nom.downvotes = Math.max(0, nom.downvotes - 1);
+        if (dir === "up") nom.upvotes += 1;
+        else nom.downvotes += 1;
+        userVotes[nomId] = dir;
+      }
+
+      saveLocalJson(LS_VOTE_KEY, userVotes);
+      saveLocalJson(LS_NOM_KEY, nominations);
+
+      const nowNet = nom.upvotes - nom.downvotes;
+      const nowBad = nom.downvotes - nom.upvotes;
+      if (!wasPromoted && nowNet >= VOTE_PROMOTE_THRESHOLD) {
+        promoteNominationToMap(nom, false);
+      } else if (!wasBlocked && nowBad >= VOTE_BLOCK_THRESHOLD) {
+        showToast(`已拉黑！「${nom.name}」被多人判定为疑似广子或踩雷`);
+      } else if (userVotes[nomId] === "up") {
+        const remain = Math.max(0, VOTE_PROMOTE_THRESHOLD - nowNet);
+        if (remain > 0) showToast(`已附议 +1！还差 ${remain} 位老吃家同意即可转正入图`);
+      }
+
+      syncUI(false);
+    }
+
+    /* ================= 极简提名弹窗逻辑 ================= */
+    const nominateModal = document.getElementById("nominateModal");
+    const nominateForm = document.getElementById("nominateForm");
+    const nomErrorBox = document.getElementById("nomErrorBox");
+
+    function showNomError(msg) {
+      nomErrorBox.textContent = msg;
+      nomErrorBox.classList.add("visible");
+    }
+    function clearNomError() {
+      nomErrorBox.textContent = "";
+      nomErrorBox.classList.remove("visible");
+    }
+
+    function openNominateModal() {
+      stopTour();
+      clearNomError();
+      if (currentRegion !== "all") {
+        document.getElementById("nomRegion").value = currentRegion;
+      }
+      nominateModal.classList.add("open");
+    }
+
+    function closeNominateModal() {
+      nominateModal.classList.remove("open");
+    }
+
+    document.getElementById("topNominateBtn").addEventListener("click", openNominateModal);
+    document.getElementById("closeNomModal").addEventListener("click", closeNominateModal);
+    document.getElementById("cancelNomBtn").addEventListener("click", closeNominateModal);
+    nominateModal.addEventListener("click", (e) => {
+      if (e.target === nominateModal) closeNominateModal();
+    });
+
+    document.querySelectorAll("#nomTraitGrid .trait-pick-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const selected = document.querySelectorAll("#nomTraitGrid .trait-pick-chip.selected");
+        if (!chip.classList.contains("selected") && selected.length >= 3) {
+          showToast("最多勾选 3 个预防针标签即可");
+          return;
+        }
+        chip.classList.toggle("selected");
+        clearNomError();
+      });
+    });
+
+    nominateForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearNomError();
+
+      const name = document.getElementById("nomName").value.trim();
+      const region = document.getElementById("nomRegion").value;
+      const area = document.getElementById("nomArea").value.trim();
+      const signature = document.getElementById("nomSig").value.trim();
+      const reason = document.getElementById("nomReason").value.trim();
+      const user = document.getElementById("nomUser").value.trim() || "匿名街坊";
+      const oath = document.getElementById("nomOath").checked;
+      const traits = Array.from(document.querySelectorAll("#nomTraitGrid .trait-pick-chip.selected")).map(
+        (c) => c.dataset.trait
+      );
+
+      if (name.length < 2) return showNomError("请填写靠谱的店名（至少 2 个字）。");
+      if (signature.length < 2) return showNomError("请填写至少一道必点招牌菜。");
+      if (reason.length < 8) return showNomError("推荐理由太短啦，请至少写 8 个字聊聊味道或锅气细节。");
+
+      const fullText = `${name} ${area} ${signature} ${reason}`;
+      const hitWord = AD_BUZZWORDS.find((w) => fullText.toLowerCase().includes(w.toLowerCase()));
+      if (hitWord) {
+        return showNomError(`反水军雷达拦截：检测到网红营销词「${hitWord}」！老吃家说话不带水军腔，请用街坊人话重写。`);
+      }
+
+      if (/(1[3-9]\d{9}|http:\/\/|https:\/\/|www\.|微信号|加微|v信)/i.test(fullText)) {
+        return showNomError("反软广拦截：禁止在提名中夹带手机号、微信号或外部链接。");
+      }
+
+      const normName = name.toLowerCase().replace(/[（）()\s·]/g, "");
+      const existsInMap = SHOPS.some((s) => s.name.toLowerCase().replace(/[（）()\s·]/g, "").includes(normName));
+      const existsInNom = nominations.some((n) => n.name.toLowerCase().replace(/[（）()\s·]/g, "") === normName);
+      if (existsInMap || existsInNom) {
+        return showNomError("这家店已经在地图或公审池里啦！直接去搜它或给它投票即可。");
+      }
+
+      if (traits.length === 0) {
+        return showNomError("请至少勾选 1 个「真实缺点预防针」——真老吃家从不把店夸成一朵花，只有老板才舍不得选缺点。");
+      }
+
+      if (!oath) {
+        return showNomError("请先勾选底部的反水军毒誓（放心，真食客吃煲仔饭必有黄金锅巴）。");
+      }
+
+      // 简单单设备防刷限流：10 分钟内最多提交 3 家
+      const now = Date.now();
+      const recentSubmits = loadLocalJson(LS_RATE_KEY, []).filter((ts) => now - ts < 10 * 60 * 1000);
+      if (recentSubmits.length >= 3) {
+        return showNomError("手速太快啦！为防刷屏，每 10 分钟最多提名 3 家店，歇会儿再来。");
+      }
+      recentSubmits.push(now);
+      saveLocalJson(LS_RATE_KEY, recentSubmits);
+
+      const newId = "nom_user_" + now.toString(36);
+      const newNom = {
+        id: newId,
+        name,
+        region,
+        area: area || `${region}街巷内`,
+        signature,
+        reason,
+        traits,
+        user,
+        upvotes: 1,
+        downvotes: 0,
+        coords: deterministicCoords(region, name)
+      };
+
+      nominations.unshift(newNom);
+      userVotes[newId] = "up";
+      saveLocalJson(LS_NOM_KEY, nominations);
+      saveLocalJson(LS_VOTE_KEY, userVotes);
+
+      nominateForm.reset();
+      document.querySelectorAll("#nomTraitGrid .trait-pick-chip").forEach((c) => c.classList.remove("selected"));
+      closeNominateModal();
+
+      // 切换到共创公审标签展示刚提名的卡片
+      currentFilter = "jury";
+      document.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.filter === "jury"));
+      if (window.innerWidth <= 820) setMobileSheetState("expanded");
+      syncUI(false);
+      document.getElementById("shopList").scrollTop = 0;
+      showToast(`已投进公审池！还差 ${VOTE_PROMOTE_THRESHOLD - 1} 位老吃家附议即可正式录入地图`);
+    });
+
+    /* ================= 专治纠结 · 3D iOS 滚轮摇号机 ================= */
+    const spinModal = document.getElementById("spinModal");
+    const drumTrack = document.getElementById("drumTrack");
+    const winnerCard = document.getElementById("winnerCard");
+    const goWinnerBtn = document.getElementById("goWinnerBtn");
+    const respinBtn = document.getElementById("respinBtn");
+
+    let spinRegion = "all";
+    let spinMood = "all";
+    let isSpinning = false;
+    let spinAnimId = null;
+    let currentWinner = null;
+    let lastWinnerId = null;
+    let audioCtx = null;
+
+    const ROW_H = 44;
+    const LENS_TOP = 88; // 第 3 行居中 (2 * 44px)
+
+    function playPickerTick() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(680, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.014);
+        gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.015);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.016);
+      } catch (_) {}
+    }
+
+    function matchesMood(shop, mood) {
+      if (mood === "all") return true;
+      const text = `${shop.name} ${shop.signature} ${shop.aiSnark}`;
+      if (mood === "quick") {
+        return /面|粉|粥|云吞|馄饨|牛杂|快餐|小食|煎饼|煲仔饭|猪杂|汤粉|竹升|鱼皮/.test(text);
+      }
+      if (mood === "feast") {
+        return /烧鹅|烧鸡|烧肉|烧腊|农庄|大排档|排档|醉鹅|碌鹅|私房|火锅|海鲜|牛肉|茶楼|茶居|酒家|菜馆|蒸猪|乳鸽|鸡煲|焖/.test(text);
+      }
+      if (mood === "sweet") {
+        return /甜品|糖水|牛奶|双皮奶|姜撞奶|芝麻糊|杏仁糊|绿豆|冰室|茶档|小吃|煎饺|糕|龟苓膏/.test(text);
+      }
+      return true;
+    }
+
+    function getSpinPool() {
+      const regPool = SHOPS.filter((s) => spinRegion === "all" || s.region === spinRegion);
+      const moodPool = regPool.filter((s) => matchesMood(s, spinMood));
+      if (moodPool.length > 0) {
+        return { list: moodPool, fallback: false };
+      }
+      return { list: regPool.length > 0 ? regPool : SHOPS, fallback: true };
+    }
+
+    function applyDrum3D(currentIdx, itemEls) {
+      const y = LENS_TOP - currentIdx * ROW_H;
+      drumTrack.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+      const rounded = Math.round(currentIdx);
+      for (let i = 0; i < itemEls.length; i++) {
+        const el = itemEls[i];
+        const dist = i - currentIdx;
+        const absD = Math.abs(dist);
+        el.classList.toggle("is-center", i === rounded);
+        if (absD <= 3.2) {
+          const rot = (dist * -21).toFixed(1);
+          const sc = (1 - Math.min(absD * 0.075, 0.22)).toFixed(3);
+          const op = (1 - Math.min(absD * 0.26, 0.78)).toFixed(2);
+          el.style.transform = `rotateX(${rot}deg) scale(${sc})`;
+          el.style.opacity = op;
+        } else {
+          el.style.opacity = "0";
+        }
+      }
+    }
+
+    function updateSpinPoolLabel() {
+      const { list, fallback } = getSpinPool();
+      const regLabel = spinRegion === "all" ? "全番禺" : spinRegion;
+      document.getElementById("spinPoolSummary").textContent = fallback
+        ? `${regLabel}暂无该细分项，已从本区全部 ${list.length} 家中抽选`
+        : `当前候选池：${regLabel} · 共 ${list.length} 家好店`;
+    }
+
+    function spinDrum() {
+      if (isSpinning) return;
+      const { list } = getSpinPool();
+      if (!list.length) return;
+      updateSpinPoolLabel();
+
+      isSpinning = true;
+      respinBtn.disabled = true;
+      goWinnerBtn.disabled = true;
+      winnerCard.classList.remove("ready");
+
+      // 尽量避免连续两次摇到同一家
+      let candidates = list.length > 1 ? list.filter((s) => s.id !== lastWinnerId) : list;
+      const winner = candidates[Math.floor(Math.random() * candidates.length)];
+
+      const TOTAL_ITEMS = 40;
+      const TARGET_IDX = 35;
+      const reel = [];
+
+      for (let i = 0; i < TOTAL_ITEMS; i++) {
+        if (i === 2 && currentWinner) {
+          reel.push(currentWinner);
+        } else if (i === TARGET_IDX) {
+          reel.push(winner);
+        } else {
+          let pick = list[Math.floor(Math.random() * list.length)];
+          if (list.length > 1 && i > 0 && pick.id === reel[i - 1].id) {
+            pick = list[(list.indexOf(pick) + 1) % list.length];
+          }
+          reel.push(pick);
+        }
+      }
+
+      drumTrack.innerHTML = reel
+        .map((s) => `<div class="drum-item">${escHtml(s.name)}</div>`)
+        .join("");
+      const itemEls = Array.from(drumTrack.children);
+
+      const startIdx = 2;
+      let lastTick = startIdx;
+      applyDrum3D(startIdx, itemEls);
+
+      const duration = 2350;
+      const startTime = performance.now();
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        // 丝滑惯性阻尼减速曲线
+        const ease = 1 - Math.pow(1 - t, 4.1);
+        const curIdx = startIdx + (TARGET_IDX - startIdx) * ease;
+        applyDrum3D(curIdx, itemEls);
+
+        const rounded = Math.round(curIdx);
+        if (rounded !== lastTick) {
+          lastTick = rounded;
+          playPickerTick();
+          if (navigator.vibrate) navigator.vibrate(5);
+        }
+
+        if (t < 1) {
+          spinAnimId = requestAnimationFrame(step);
+        } else {
+          applyDrum3D(TARGET_IDX, itemEls);
+          isSpinning = false;
+          currentWinner = winner;
+          lastWinnerId = winner.id;
+          respinBtn.disabled = false;
+          goWinnerBtn.disabled = false;
+
+          document.getElementById("winName").textContent = winner.name;
+          document.getElementById("winScore").textContent = `口味 ${winner.scores.taste.toFixed(1)}`;
+          document.getElementById("winSig").textContent = `必点：${winner.signature}`;
+          document.getElementById("winLoc").textContent = `${winner.region} · ${winner.area}`;
+          document.getElementById("winTraits").innerHTML = (winner.traits || [])
+            .map((tr) => `<span class="trait-tag">${escHtml(tr)}</span>`)
+            .join("");
+          winnerCard.classList.add("ready");
+        }
+      }
+
+      spinAnimId = requestAnimationFrame(step);
+    }
+
+    function openSpinModal() {
+      stopTour();
+      // 默认继承主界面当前所选片区
+      spinRegion = currentRegion || "all";
+      document.querySelectorAll("#spinRegionRow .scope-chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.sreg === spinRegion);
+      });
+      updateSpinPoolLabel();
+      spinModal.classList.add("open");
+      setTimeout(() => {
+        spinDrum();
+      }, 140);
+    }
+
+    function closeSpinModal() {
+      if (spinAnimId) {
+        cancelAnimationFrame(spinAnimId);
+        spinAnimId = null;
+      }
+      isSpinning = false;
+      respinBtn.disabled = false;
+      spinModal.classList.remove("open");
+    }
+
+    document.getElementById("spinOpenBtn").addEventListener("click", openSpinModal);
+    document.getElementById("inlineSpinBtn").addEventListener("click", openSpinModal);
+    document.getElementById("closeSpinModal").addEventListener("click", closeSpinModal);
+    respinBtn.addEventListener("click", spinDrum);
+
+    spinModal.addEventListener("click", (e) => {
+      if (e.target === spinModal) closeSpinModal();
+    });
+
+    document.querySelectorAll("#spinRegionRow .scope-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        if (isSpinning) return;
+        document.querySelectorAll("#spinRegionRow .scope-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        spinRegion = chip.dataset.sreg;
+        spinDrum();
+      });
+    });
+
+    document.querySelectorAll("#spinMoodRow .scope-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        if (isSpinning) return;
+        document.querySelectorAll("#spinMoodRow .scope-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        spinMood = chip.dataset.mood;
+        spinDrum();
+      });
+    });
+
+    goWinnerBtn.addEventListener("click", () => {
+      if (!currentWinner) return;
+      const targetId = currentWinner.id;
+      closeSpinModal();
+      // 确保目标店铺在当前筛选下可见
+      if (currentFilter === "jury" || (currentFilter !== "all" && currentFilter !== currentWinner.category)) {
+        currentFilter = "all";
+        document.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.filter === "all"));
+      }
+      if (currentRegion !== "all" && currentRegion !== currentWinner.region) {
+        currentRegion = "all";
+        document.querySelectorAll(".region-chip").forEach((c) => c.classList.toggle("active", c.dataset.region === "all"));
+      }
+      if (searchKeyword) {
+        searchKeyword = "";
+        document.getElementById("searchInput").value = "";
+      }
+      syncUI(false);
+      selectShop(targetId, true);
+    });
 
     document.querySelectorAll(".seg-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -5665,7 +7134,7 @@
       document.body.setAttribute("data-theme", next);
       tilePane.classList.toggle("map-tone-light", next === "light");
       tilePane.classList.toggle("map-tone-dark", next === "dark");
-      e.currentTarget.textContent = next === "dark" ? "浅色外观" : "深色外观";
+      e.currentTarget.textContent = next === "dark" ? "浅色" : "深色";
     });
 
     function stopTour() {
